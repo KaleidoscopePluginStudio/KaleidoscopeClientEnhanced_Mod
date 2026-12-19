@@ -103,7 +103,7 @@
 fabric-client-enhanced/
 ├── common/               纯 Java 21 零 MC 依赖层：EnhancedWire、CapabilityBindings、OilMotion、ShapeSections、EnhancedConfigData、数学与布局计算
 ├── core/                 跨版本共享客户端状态协调层（接口抽象、会话生命周期、HUD 纹理与排版缓存）
-├── compat/               按渲染/网络代际拆分的中间适配层（如 1.21.1 vs 1.21.2+ 渲染管线、26.1+ 原生去混淆映射适配）
+├── compat/               按渲染/网络代际拆分的中间适配层（如 1.21.1 vs 1.21.2+ 渲染管线、26.1+ 原生去混淆映射适配；jade-121/jade-1216/jade-26 为可选 Jade 集成层，仅通过 fabric.mod.json 的 jade entrypoint 在安装 Jade 时加载）
 ├── v1_21_1/ .. v26_3/    10 个薄 Mixin 终端模块：仅负责各自 MC 版本的 Mixin 注入点、fabric.mod.json 声明与参数转发
 └── tools/verify_client_jars.py  产物字节码主版本号（1.21.x = Java 21 major 65；26.x = Java 25）、入口类与能力槽位静态校验脚本
 ```

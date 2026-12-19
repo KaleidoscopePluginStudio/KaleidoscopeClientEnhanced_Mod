@@ -7,6 +7,21 @@ def resolvedVersion = providers.gradleProperty('modVersion')
         .orElse('26.12.20')
         .get()
 
+// Optional Jade integration is compiled against the Jade API matching each target MC version.
+// Jade itself is never bundled or required at runtime.
+def jadeVersions = [
+        '1.21.1' : '15.11.1+fabric',
+        '1.21.3' : '16.0.4+fabric',
+        '1.21.4' : '17.2.2+fabric',
+        '1.21.5' : '18.2.0+fabric',
+        '1.21.8' : '19.3.2+fabric',
+        '1.21.10': '20.1.0+fabric',
+        '1.21.11': '21.1.6+fabric',
+        '26.1'   : '26.1.11+fabric',
+        '26.2'   : '26.2.11+fabric',
+        '26.3'   : '26.3.5+fabric',
+]
+
 allprojects {
     group = 'ict.minesunshineone.kaleido'
     version = resolvedVersion
@@ -53,6 +68,7 @@ ext.configureRemapTarget = { Project sub, Map cfg ->
     String mcVersion = cfg.mcVersion
     String loaderVersion = cfg.loaderVersion
     List<String> compatLayers = cfg.compatLayers
+    String jadeVersion = jadeVersions[mcVersion]
 
     sub.java {
         sourceCompatibility = JavaVersion.VERSION_21
@@ -72,6 +88,20 @@ ext.configureRemapTarget = { Project sub, Map cfg ->
         mappings sub.loom.officialMojangMappings()
         modImplementation "net.fabricmc:fabric-loader:${loaderVersion}"
         implementation rootProject.project(':common')
+        if (jadeVersion != null) {
+            modCompileOnly("maven.modrinth:jade:${jadeVersion}") {
+                transitive = false
+            }
+        }
+    }
+
+    if (jadeVersion != null) {
+        sub.repositories {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
     }
 
     sub.loom {
@@ -91,6 +121,7 @@ ext.configureUnobfTarget = { Project sub, Map cfg ->
     String mcVersion = cfg.mcVersion
     String loaderVersion = cfg.loaderVersion
     List<String> compatLayers = cfg.compatLayers
+    String jadeVersion = jadeVersions[mcVersion]
 
     // Offline overrides: -PtundraClientClasspathFile_v26_1=... (similarly v26_2/v26_3).
     // The original unscoped switch is only for the original 26.3 target.
@@ -162,6 +193,21 @@ ext.configureUnobfTarget = { Project sub, Map cfg ->
         } else {
             minecraft "com.mojang:minecraft:${mcVersion}"
             implementation "net.fabricmc:fabric-loader:${loaderVersion}"
+        }
+        if (jadeVersion != null) {
+            // 26.x / 1.21.11+ jars are already in Mojang mappings; no remap is needed.
+            compileOnly("maven.modrinth:jade:${jadeVersion}") {
+                transitive = false
+            }
+        }
+    }
+
+    if (jadeVersion != null) {
+        sub.repositories {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
         }
     }
 

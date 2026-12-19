@@ -5,5 +5,5 @@ plugins {
 rootProject.ext.configureRemapTarget(project, [
     mcVersion    : '1.21.1',
     loaderVersion: '0.16.14',
-    compatLayers : ['id-resloc', 'gui-121', 'cpl-gui', 'legacy-121-1-4', 'legacy-121-1-5'],
+    compatLayers : ['id-resloc', 'gui-121', 'cpl-gui', 'legacy-121-1-4', 'legacy-121-1-5', 'jade-121'],
 ])

@@ -1,6 +1,7 @@
 package ict.minesunshineone.kaleido.enhanced;
 
 import ict.minesunshineone.kaleido.enhanced.wire.EnhancedWire;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -48,6 +49,8 @@ public final class BlockHudState {
     private static PreparedCard currentCard;
     private static float fadeAlpha = 0.0f;
     private static long lastRenderNanos = 0L;
+    private static long cardRevision;
+    private static long jadeSuppliedRevision = -1L;
 
     public record PreparedItem(
             ItemStack stack,
@@ -208,6 +211,8 @@ public final class BlockHudState {
         boolean wasEmpty = currentPacket == null || owner.get() != listener;
         currentPacket = packet;
         currentCard = null;
+        cardRevision++;
+        jadeSuppliedRevision = -1L;
         if (owner.get() != listener) {
             owner = new WeakReference<>(listener);
         }
@@ -232,6 +237,7 @@ public final class BlockHudState {
             lastPayload = null;
             lastRenderNanos = 0L;
             fadeAlpha = 0.0f;
+            jadeSuppliedRevision = -1L;
             owner.clear();
         }
     }
@@ -246,6 +252,40 @@ public final class BlockHudState {
             fadeAlpha = 0.0f;
             return null;
         }
+        return resolveCurrentCard(mc);
+    }
+
+    /**
+     * Read-only card access for the optional Jade integration.
+     * Unlike {@link #currentCard(Minecraft)} this never touches the overlay fade state.
+     */
+    public static PreparedCard jadeCard(Minecraft mc) {
+        if (currentPacket == null) {
+            return null;
+        }
+        return resolveCurrentCard(mc);
+    }
+
+    /**
+     * True once Jade has actually integrated the current server-driven card into its tooltip.
+     * The overlay is hidden only then; targets Jade skips (ignored blocks, hidden interaction entities,
+     * large multi-block helper targets, or no target at all) keep the overlay as a fallback.
+     */
+    public static boolean isHandledByJade() {
+        return EnhancedConfig.get().blockHudUseJade
+                && currentPacket != null
+                && jadeSuppliedRevision == cardRevision
+                && FabricLoader.getInstance().isModLoaded("jade");
+    }
+
+    /** Called by the optional Jade provider after the current card was appended to a tooltip. */
+    public static void markJadeSupplied() {
+        if (currentPacket != null) {
+            jadeSuppliedRevision = cardRevision;
+        }
+    }
+
+    private static PreparedCard resolveCurrentCard(Minecraft mc) {
         if (mc.player == null || mc.getConnection() == null || mc.getConnection() != owner.get() || McCompat.hasOpenScreen(mc)) {
             return null;
         }

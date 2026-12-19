@@ -31,6 +31,7 @@ public final class EnhancedConfigData {
     public boolean vanillaTopRightEffectHud = true;
     public boolean inventoryEffectPanelEnabled = true;
     public boolean blockHudEnabled = true;
+    public boolean blockHudUseJade = true;
     public boolean blockHudBottomCounter = true;
     public int blockHudOffsetX = 0;
     public int blockHudOffsetY = 0;
@@ -76,6 +77,7 @@ public final class EnhancedConfigData {
         sb.append("  \"vanillaTopRightEffectHud\": ").append(this.vanillaTopRightEffectHud).append(",\n");
         sb.append("  \"inventoryEffectPanelEnabled\": ").append(this.inventoryEffectPanelEnabled).append(",\n");
         sb.append("  \"blockHudEnabled\": ").append(this.blockHudEnabled).append(",\n");
+        sb.append("  \"blockHudUseJade\": ").append(this.blockHudUseJade).append(",\n");
         sb.append("  \"blockHudBottomCounter\": ").append(this.blockHudBottomCounter).append(",\n");
         sb.append("  \"blockHudOffsetX\": ").append(offsetX()).append(",\n");
         sb.append("  \"blockHudOffsetY\": ").append(offsetY()).append(",\n");
@@ -118,6 +120,7 @@ public final class EnhancedConfigData {
         config.vanillaTopRightEffectHud = parseBool(values, "vanillaTopRightEffectHud", config.vanillaTopRightEffectHud);
         config.inventoryEffectPanelEnabled = parseBool(values, "inventoryEffectPanelEnabled", config.inventoryEffectPanelEnabled);
         config.blockHudEnabled = parseBool(values, "blockHudEnabled", config.blockHudEnabled);
+        config.blockHudUseJade = parseBool(values, "blockHudUseJade", config.blockHudUseJade);
         config.blockHudBottomCounter = parseBool(values, "blockHudBottomCounter", config.blockHudBottomCounter);
         config.blockHudOffsetX = parseInt(values, "blockHudOffsetX", config.blockHudOffsetX);
         config.blockHudOffsetY = parseInt(values, "blockHudOffsetY", config.blockHudOffsetY);

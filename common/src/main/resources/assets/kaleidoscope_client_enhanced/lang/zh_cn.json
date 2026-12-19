@@ -1,4 +1,6 @@
 {
   "modmenu.nameTranslation.kaleidoscope_client_enhanced": "森罗物语客户端增强",
-  "modmenu.descriptionTranslation.kaleidoscope_client_enhanced": "面向全系列 7 个森罗物语 CraftEngine 插件的统一 Fabric 客户端增强模组：原版状态效果 HUD、注视方块卡片、微醺视角与暗角、动画音效及零拉回移动预测。"
+  "modmenu.descriptionTranslation.kaleidoscope_client_enhanced": "面向全系列 7 个森罗物语 CraftEngine 插件的统一 Fabric 客户端增强模组：原版状态效果 HUD、注视方块卡片、微醺视角与暗角、动画音效及零拉回移动预测。",
+  "config.jade.plugin_ict_kaleidoscope.block_hud": "森罗物语方块 HUD",
+  "jade.plugin_ict_kaleidoscope.block_hud.label_value": "%s：%s"
 }

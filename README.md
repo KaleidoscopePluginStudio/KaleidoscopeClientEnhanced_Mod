@@ -28,6 +28,7 @@
 | 依赖项 | 运行侧 | 版本要求 | 说明 |
 | --- | --- | --- | --- |
 | [Fabric Loader](https://fabricmc.net/) | 客户端（**必需**） | 见下方版本表 | **无需安装 Fabric API**，纯 Mixin + 轻量协议实现 |
+| [Jade](https://modrinth.com/mod/jade) | 客户端（可选） | 对应 MC 版本的 Fabric 版（Jade 本体需要 Fabric API） | 安装后把注视方块 HUD 卡片内容并入 Jade 悬浮提示，可在 `blockHudUseJade` 切回悬浮卡片；未安装时自动使用悬浮卡片 |
 | [KaleidoscopeCookery_Plugin](https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin) | 服务端（**必需**） | `v26.12.12+`（无需与客户端同小版本，见下方说明） | 森罗物语厨房核心插件，提供客户端通信与同步协议 |
 | 森罗物语系列附属插件 | 服务端（按需） | [烟火](https://github.com/KaleidoscopePluginStudio/KaleidoscopeGrilling_Plugin) / [酒馆](https://github.com/KaleidoscopePluginStudio/KaleidoscopeTavern_Plugin) / [世界名酒](https://github.com/KaleidoscopePluginStudio/KaleidoscopeWorldLiquor_Plugin) / [中华美食](https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin) / [下界](https://github.com/KaleidoscopePluginStudio/KaleidoscopeNether_Plugin) / [末地](https://github.com/KaleidoscopePluginStudio/KaleidoscopeEnd_Plugin) 等全系列插件 | 按服务端已安装模块自动启用对应 HUD 与客户端特效 |
 
@@ -77,7 +78,7 @@
 ## 核心功能一览
 
 - **原版风格状态效果 HUD 与物品栏面板**（`ict_kaleidoscope:effect_sync/v1`）：右上角 24×24 原版风格 MobEffect 图标 HUD（正/中/负面边框与剩余时间闪烁），并在物品栏内统一展示全系列 **58 种**状态效果（含完整中英文本地化名称与旧键回退）。
-- **截图风格注视方块 HUD 卡片**（`ict_kaleidoscope:block_hud/v1`）：注视厨具、酿造桶、酒柜、烧烤架等交互方块时渲染精美信息卡片，支持物品/精灵图标、自定义模型、附魔光效、紧凑网格、进度条与底部计数栏。
+- **截图风格注视方块 HUD 卡片**（`ict_kaleidoscope:block_hud/v1`）：注视厨具、酿造桶、酒柜、烧烤架等交互方块时渲染精美信息卡片，支持物品/精灵图标、自定义模型、附魔光效、紧凑网格、进度条与底部计数栏。安装 Jade 时可将卡片内容按 Jade 提示的方式并入（默认启用，`blockHudUseJade` 可切回悬浮卡片）；Jade 未显示该目标时自动回退悬浮卡片，与 Jade 已有内容重复的行会折叠。
 - **酒馆微醺（Tipsy）视觉体验**：还原上游微醺镜头摇晃倾斜（可调倍率）与可开关的暖色微醺暗角（可调强度）。
 - **全系列上游客户端特效整合**：涵盖移动物理预测（冻原/热带行者、岩浆潜泳去雾、多段跳、逆重力、幽灵、船长碰撞、梦境漂浮、航海大师、胀气、草丛潜行）及视觉交互（烫手食物角标、厨师外观、摇酒器/榨油机/交替烤串动画与音效、麻痹准星、寻宝透视、敌意探测、玻璃酒具与画作形状连接）。
 
@@ -99,7 +100,7 @@
 
 ## 客户端配置与协议文档
 
-- **玩家配置手册**：[全部 12 个字段、默认值、配置示例和错误处理](docs/CONFIGURATION_GUIDE.md)
+- **玩家配置手册**：[全部 13 个字段、默认值、配置示例和错误处理](docs/CONFIGURATION_GUIDE.md)
 - **开发者协议与架构手册**：[通信通道协议、能力协商、二进制载荷布局与四层多版本架构](docs/PROTOCOL_AND_ARCHITECTURE.md)
 
 配置文件位于游戏目录 **`config/kaleidoscope_client_enhanced.json`**（首次启动自动生成，游戏内按 `F3+T` 重载资源时支持热重载）。仅首次缺失时创建文件，读取失败不会改写原文件，热重载失败时保留上一份有效配置。
@@ -112,6 +113,7 @@
   "vanillaTopRightEffectHud": true,
   "inventoryEffectPanelEnabled": true,
   "blockHudEnabled": true,
+  "blockHudUseJade": true,
   "blockHudBottomCounter": true,
   "blockHudOffsetX": 0,
   "blockHudOffsetY": 0,
@@ -129,7 +131,8 @@
 | `vanillaTopRightEffectHud` | `true` | 是否启用右上角原版风格 24×24 状态效果 HUD |
 | `inventoryEffectPanelEnabled` | `true` | 是否在物品栏状态效果面板中合并展示自定义效果（方便与第三方状态栏模组兼容） |
 | `blockHudEnabled` | `true` | 是否启用注视方块 HUD 信息卡片 |
-| `blockHudBottomCounter` | `true` | 是否显示方块 HUD 底部计数栏 |
+| `blockHudUseJade` | `true` | 安装 Jade 时优先把方块 HUD 内容并入 Jade 提示（方块与家具 `interaction` 实体）；Jade 未显示该目标时自动回退本模组悬浮卡片。设为 `false` 始终使用悬浮卡片 |
+| `blockHudBottomCounter` | `true` | 是否显示方块 HUD 底部计数栏（Jade 模式下作为最后一行文本） |
 | `blockHudOffsetX` | `0` | 方块 HUD 水平像素偏移（范围 `-400`–`400`，方便与 Jade / WTHIT / AppleSkin 避让） |
 | `blockHudOffsetY` | `0` | 方块 HUD 垂直像素偏移（范围 `-300`–`300`） |
 | `tipsyRollMultiplier` | `1.0` | 微醺镜头摇晃倍率（范围 `0.0`–`3.0`，`0` 关闭） |
@@ -147,7 +150,7 @@
 
 - `common/`：纯 Java 21 通信协议编解码、数学公式、配置持久化、效果字典与离线契约单测（零 MC/Fabric 依赖）。
 - `core/`：全部 10 个 MC 版本共享的核心状态机、零拷贝 NBT 缓存、布局缓存、物理预测与通用 Mixin。
-- `compat/`：按 Mojang API 世代划分的共享适配层（`id-resloc`/`id-ident`、`gui-121`/`gui-26`、`cpl-gui`/`cpl-hud`、各 RenderState 与现代 Mixin 分层），全量使用 MixinExtras（零 `@Redirect`）。
+- `compat/`：按 Mojang API 世代划分的共享适配层（`id-resloc`/`id-ident`、`gui-121`/`gui-26`、`cpl-gui`/`cpl-hud`、各 RenderState 与现代 Mixin 分层），全量使用 MixinExtras（零 `@Redirect`）；`jade-121`/`jade-1216`/`jade-26` 是可选 Jade 集成的三套 API 世代薄适配层。
 - `v1_21_1/`–`v26_3/`：仅保留对应 MC 版本的 `McCompat`/`GuiCompat` 薄垫片、少量版本特有 Mixin 与 `fabric.mod.json` / `mixins.json`。
 
 ## 一键构建

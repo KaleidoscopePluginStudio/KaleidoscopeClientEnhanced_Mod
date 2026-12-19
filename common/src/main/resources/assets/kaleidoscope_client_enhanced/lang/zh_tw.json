@@ -1,4 +1,6 @@
 {
   "modmenu.nameTranslation.kaleidoscope_client_enhanced": "森羅物語用戶端增強",
-  "modmenu.descriptionTranslation.kaleidoscope_client_enhanced": "面向全系列 7 個森羅物語 CraftEngine 插件的統一 Fabric 用戶端增強模組：原版狀態效果 HUD、注視方塊卡片、微醺視角與暗角、動畫音效及零拉回移動預測。"
+  "modmenu.descriptionTranslation.kaleidoscope_client_enhanced": "面向全系列 7 個森羅物語 CraftEngine 插件的統一 Fabric 用戶端增強模組：原版狀態效果 HUD、注視方塊卡片、微醺視角與暗角、動畫音效及零拉回移動預測。",
+  "config.jade.plugin_ict_kaleidoscope.block_hud": "森羅物語方塊 HUD",
+  "jade.plugin_ict_kaleidoscope.block_hud.label_value": "%s：%s"
 }

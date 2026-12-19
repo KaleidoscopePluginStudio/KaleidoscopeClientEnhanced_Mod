@@ -1,4 +1,6 @@
 {
   "modmenu.nameTranslation.kaleidoscope_client_enhanced": "Kaleidoscope Client Enhanced",
-  "modmenu.descriptionTranslation.kaleidoscope_client_enhanced": "Unified Fabric client enhancement mod for all 7 Kaleidoscope plugins: native MobEffect HUD, look-at block HUD cards, camera/vignette, animations, audio, and movement prediction."
+  "modmenu.descriptionTranslation.kaleidoscope_client_enhanced": "Unified Fabric client enhancement mod for all 7 Kaleidoscope plugins: native MobEffect HUD, look-at block HUD cards, camera/vignette, animations, audio, and movement prediction.",
+  "config.jade.plugin_ict_kaleidoscope.block_hud": "Kaleidoscope Block HUD",
+  "jade.plugin_ict_kaleidoscope.block_hud.label_value": "%s: %s"
 }

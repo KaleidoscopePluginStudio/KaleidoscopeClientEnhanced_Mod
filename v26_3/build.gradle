@@ -5,7 +5,7 @@ plugins {
 rootProject.ext.configureUnobfTarget(project, [
     mcVersion    : '26.3',
     loaderVersion: '0.19.3',
-    compatLayers : ['id-ident', 'gui-26', 'cpl-hud', 'rs-121-3', 'rs-121-5', 'rs-121-8', 'avatar-121-10', 'modern-121-11', 'modern-26', 'modern-26-2'],
+    compatLayers : ['id-ident', 'gui-26', 'cpl-hud', 'rs-121-3', 'rs-121-5', 'rs-121-8', 'avatar-121-10', 'modern-121-11', 'modern-26', 'modern-26-2', 'jade-26'],
 ])
 
 // Optional local checks are not part of a distribution checkout.
