@@ -24,9 +24,14 @@ public final class LavaSwimming {
         if (!active(entity)) {
             return false;
         }
-        FluidState atFeet = entity.level().getFluidState(entity.blockPosition());
+        var feet = entity.blockPosition();
+        FluidState atFeet = entity.level().getFluidState(feet);
         if (atFeet.is(FluidTags.LAVA)) {
             return true;
+        }
+        int eyeY = (int) Math.floor(entity.getEyeY());
+        if (eyeY == entity.getBlockY()) {
+            return false;
         }
         FluidState atEye = entity.level().getFluidState(net.minecraft.core.BlockPos.containing(entity.getX(), entity.getEyeY(), entity.getZ()));
         return atEye.is(FluidTags.LAVA);

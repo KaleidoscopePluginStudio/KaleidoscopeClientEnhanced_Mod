@@ -288,6 +288,9 @@ public final class BlockHudState {
     }
 
     public static float advanceAlpha() {
+        if (fadeAlpha >= 1.0f) {
+            return 1.0f;
+        }
         long now = System.nanoTime();
         float dt = lastRenderNanos == 0L ? 0.016f : Math.clamp((now - lastRenderNanos) / 1_000_000_000.0f, 0.0f, 0.1f);
         lastRenderNanos = now;

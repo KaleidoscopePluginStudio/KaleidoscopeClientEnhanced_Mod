@@ -39,6 +39,10 @@ public final class HudTextures {
         return Boolean.TRUE.equals(PRESENT.get(texture, HudTextures::exists));
     }
 
+    public static boolean presentTexture(Minecraft mc, Object texture) {
+        return texture instanceof Identifier id && present(mc, id);
+    }
+
     public static boolean present(Minecraft mc, String namespace, String path) {
         return present(mc, of(namespace, path));
     }
@@ -48,8 +52,11 @@ public final class HudTextures {
     }
 
     public static Identifier effect(Minecraft mc, String namespace, String path) {
+        return effect(mc, namespace + ":" + path, namespace, path);
+    }
+
+    public static Identifier effect(Minecraft mc, String key, String namespace, String path) {
         use(mc);
-        String key = namespace + ":" + path;
         return EFFECTS.get(key, ignored -> findEffect(namespace, path));
     }
 

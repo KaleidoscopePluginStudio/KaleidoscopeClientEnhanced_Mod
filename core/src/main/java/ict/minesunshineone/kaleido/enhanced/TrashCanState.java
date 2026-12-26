@@ -6,6 +6,8 @@ import net.minecraft.world.entity.Entity;
 /** Shared state for Cookery Trash Can seat effect (ict_kaleidoscope:trash_can_seat/v1). */
 public final class TrashCanState {
     private static final String PATH = "textures/gui/trash_can_overlay.png";
+    private static final Object PRIMARY_TEXTURE = HudTextures.of("kaleidoscope_cookery", PATH);
+    private static final Object ALIAS_TEXTURE = HudTextures.of("kaleidoscopecookery", PATH);
 
     private TrashCanState() { }
 
@@ -24,11 +26,11 @@ public final class TrashCanState {
         if (!isLocalFirstPersonSeated()) {
             return null;
         }
-        if (HudTextures.present(mc, "kaleidoscope_cookery", PATH)) {
-            return HudTextures.of("kaleidoscope_cookery", PATH);
+        if (HudTextures.presentTexture(mc, PRIMARY_TEXTURE)) {
+            return PRIMARY_TEXTURE;
         }
-        if (HudTextures.present(mc, "kaleidoscopecookery", PATH)) {
-            return HudTextures.of("kaleidoscopecookery", PATH);
+        if (HudTextures.presentTexture(mc, ALIAS_TEXTURE)) {
+            return ALIAS_TEXTURE;
         }
         return null;
     }

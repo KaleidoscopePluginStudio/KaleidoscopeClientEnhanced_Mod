@@ -105,7 +105,7 @@ public final class CustomEffectHud {
 
     public static void drawEffectIcon(GuiGraphics graphics, Minecraft mc, Font font,
                                       CustomEffectState.SyncedEffect effect, int x, int y, int tintArgb) {
-        Object texture = HudTextures.effect(mc, effect.namespace, effect.path);
+        Object texture = HudTextures.effect(mc, effect.idString, effect.namespace, effect.path);
         if (texture != null) {
             GuiCompat.blitTinted(graphics, texture, x, y, 0.0f, 0.0f, 18, 18, 18, 18, tintArgb);
             return;

@@ -104,7 +104,7 @@ public final class CustomEffectHud {
 
     public static void drawEffectIcon(GuiGraphicsExtractor graphics, Minecraft mc, Font font,
                                       CustomEffectState.SyncedEffect effect, int x, int y, int tintArgb) {
-        Identifier texture = HudTextures.effect(mc, effect.namespace, effect.path);
+        Identifier texture = HudTextures.effect(mc, effect.idString, effect.namespace, effect.path);
         if (texture != null) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0f, 0.0f, 18, 18, 18, 18, tintArgb);
             return;

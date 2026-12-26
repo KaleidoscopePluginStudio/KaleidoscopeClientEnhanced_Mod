@@ -21,19 +21,46 @@ public final class ShapeSections<T> {
     private static final long LEASE = 4_000_000_000L;
     private static final Pattern CARRIER = Pattern.compile("minecraft:[a-z0-9_./-]+");
 
+    private static final Section[] EMPTY_TABLE = new Section[0];
+
     public record Box(int x0, int y0, int z0, int x1, int y1, int z1) { }
     public record Definition(String carrier, List<Box> outline, List<Box> collision) { }
     private record Key(int x, int y, int z) { }
-    private record Section(short[] ids, int size, long updated) {
+    private record Section(int sx, int sy, int sz, short[] ids, int size, long updated) {
         boolean live(long now) {
             long age = now - updated;
             return age >= 0 && age < LEASE;
         }
     }
-    private record Scope<T>(Object level, List<T> dictionary, Map<Key, Section> sections) {
+    private record Scope<T>(Object level, List<T> dictionary, Map<Key, Section> sections, Section[] table) {
         Scope(Object level, List<T> dictionary) {
-            this(level, dictionary, new ConcurrentHashMap<>());
+            this(level, dictionary, new ConcurrentHashMap<>(), EMPTY_TABLE);
         }
+
+        Scope<T> publish() {
+            return new Scope<>(level, dictionary, sections, buildTable(sections));
+        }
+    }
+
+    private static int hash(int sx, int sy, int sz) {
+        int h = sx * 0x9E3779B9 ^ sy * 0x85EBCA6B ^ sz * 0xC2B2AE35;
+        return h ^ (h >>> 16);
+    }
+
+    private static Section[] buildTable(Map<Key, Section> sections) {
+        int count = sections.size();
+        if (count == 0) return EMPTY_TABLE;
+        int cap = Integer.highestOneBit(Math.max(16, count * 2) - 1) << 1;
+        int mask = cap - 1;
+        Section[] table = new Section[cap];
+        for (Section section : sections.values()) {
+            int idx = hash(section.sx, section.sy, section.sz) & mask;
+            while (table[idx] != null) {
+                idx = (idx + 1) & mask;
+            }
+            table[idx] = section;
+        }
+        return table;
     }
 
     private final Function<Definition, T> compile;
@@ -60,14 +87,31 @@ public final class ShapeSections<T> {
     }
 
     public void expire(long now) {
-        scope.sections.values().removeIf(section -> !section.live(now));
+        Scope<T> current = scope;
+        if (current.sections.values().removeIf(section -> !section.live(now))) {
+            scope = current.publish();
+        }
     }
 
     public T lookup(Object level, int x, int y, int z, long now) {
         Scope<T> current = scope;
-        if (level == null || current.level != level || current.sections.isEmpty()) return null;
-        Section section = current.sections.get(new Key(x >> 4, y >> 4, z >> 4));
-        if (section == null || !section.live(now)) return null;
+        if (level == null || current.level != level) return null;
+        Section[] table = current.table;
+        if (table.length == 0) return null;
+        int sx = x >> 4, sy = y >> 4, sz = z >> 4;
+        int mask = table.length - 1;
+        int idx = hash(sx, sy, sz) & mask;
+        Section section;
+        while (true) {
+            Section candidate = table[idx];
+            if (candidate == null) return null;
+            if (candidate.sx == sx && candidate.sy == sy && candidate.sz == sz) {
+                section = candidate;
+                break;
+            }
+            idx = (idx + 1) & mask;
+        }
+        if (!section.live(now)) return null;
         int local = ((y & 15) << 8) | ((z & 15) << 4) | (x & 15);
         return current.dictionary.get(section.ids[local]); // Slot zero is always null.
     }
@@ -92,7 +136,7 @@ public final class ShapeSections<T> {
             if (op < 2 || op > 4 || current.dictionary.isEmpty()) return false;
             if (current.level == null) current = new Scope<>(level, current.dictionary);
             if (!update(current, op, buf, now)) return false;
-            scope = current;
+            scope = current.publish();
             return true;
         } catch (BufferUnderflowException ex) {
             return false;
@@ -143,7 +187,7 @@ public final class ShapeSections<T> {
         if (previous != null && !previous.live(now)) previous = null;
         if (op == 4) {
             if (buf.hasRemaining() || previous == null) return false;
-            sections.put(key, new Section(previous.ids, previous.size, now));
+            sections.put(key, new Section(key.x, key.y, key.z, previous.ids, previous.size, now));
             return true;
         }
         int count = buf.getChar();
@@ -174,7 +218,7 @@ public final class ShapeSections<T> {
                 sections.values().removeIf(section -> !section.live(now));
                 if (sections.size() >= MAX_SECTIONS) return false;
             }
-            sections.put(key, new Section(ids, size, now));
+            sections.put(key, new Section(key.x, key.y, key.z, ids, size, now));
         }
         return true;
     }

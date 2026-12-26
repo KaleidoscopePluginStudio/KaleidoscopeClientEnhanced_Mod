@@ -102,9 +102,11 @@ abstract class BlockShapeMixin {
 
     @Unique
     private void kaleido$shape(BlockGetter level, BlockPos pos, boolean collision, CallbackInfoReturnable<VoxelShape> cir) {
+        BlockState state = (BlockState) (Object) this;
+        if (state.isAir()) return;
         VoxelShape shape = kaleido$legacyShape(level);
         if (shape == null) {
-            shape = SectionShapeClient.lookup(level, pos, (BlockState) (Object) this, collision);
+            shape = SectionShapeClient.lookup(level, pos, state, collision);
         }
         if (shape != null) cir.setReturnValue(shape);
     }

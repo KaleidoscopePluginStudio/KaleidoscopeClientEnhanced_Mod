@@ -14,14 +14,14 @@ public final class HotFoodGuiBadge {
     private HotFoodGuiBadge() { }
 
     public static void extractBadge(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
-        if (!EnhancedConfig.get().hotFoodBadgeEnabled) {
+        if (stack == null || stack.isEmpty() || !EnhancedConfig.get().hotFoodBadgeEnabled) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (!HudTextures.present(mc, BADGE_TEXTURE)) {
+        if (!HotFoodGuiBadgeCache.isHot(mc, stack)) {
             return;
         }
-        if (!HotFoodGuiBadgeCache.isHot(mc, stack)) {
+        if (!HudTextures.present(mc, BADGE_TEXTURE)) {
             return;
         }
         graphics.blit(RenderPipelines.GUI_TEXTURED, BADGE_TEXTURE, x, y, 0.0f, 0.0f, 16, 16, 64, 64, 64, 64);
