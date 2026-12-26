@@ -72,7 +72,7 @@ public final class SectionShapeClient {
             return;
         }
         Set<Block> blocks = new HashSet<>(paths.size() * 2);
-        for (Block block : BuiltInRegistries.BLOCK) {
+        for (Block block : (Iterable<Block>) BuiltInRegistries.BLOCK) {
             var key = BuiltInRegistries.BLOCK.getKey(block);
             if (key != null && "minecraft".equals(key.getNamespace()) && paths.contains(key.getPath())) {
                 blocks.add(block);
