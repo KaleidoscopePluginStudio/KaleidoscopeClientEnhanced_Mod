@@ -80,9 +80,12 @@ public final class BlockHudState {
         private boolean hasBody;
         private int subtitleWidth;
         private int bottomCounterWidth;
+        private Component displayTitle;
         private int[] itemCountWidths;
         private String[] itemTrimmedNames;
         private int[] barValueWidths;
+        private Component[] barDisplayLabels;
+        private Component[] lineDisplayTexts;
 
         PreparedCard(Component title, int accentColor, Component subtitle, Component bottomCounter,
                      List<PreparedItem> items, List<PreparedBar> bars, List<PreparedLine> lines) {
@@ -158,6 +161,9 @@ public final class BlockHudState {
             this.cardH = PAD_Y + HEADER_HEIGHT + (this.hasBody ? 6 + bodyHeight : 0) + PAD_Y - 1;
 
             int innerSpan = this.cardW - PAD_X * 2;
+            int maxTitleW = this.subtitle != null ? Math.max(24, innerSpan - this.subtitleWidth - 8) : innerSpan;
+            this.displayTitle = fitComponent(font, this.title, maxTitleW);
+
             for (int i = 0; i < itemCount; i++) {
                 PreparedItem item = this.items.get(i);
                 if (item.compactGrid()) {
@@ -172,16 +178,41 @@ public final class BlockHudState {
                 }
                 this.itemTrimmedNames[i] = trimmed;
             }
+
+            this.barDisplayLabels = new Component[barCount];
+            for (int i = 0; i < barCount; i++) {
+                int valW = this.barValueWidths[i];
+                int maxLabelW = valW > 0 ? Math.max(24, innerSpan - valW - 8) : innerSpan;
+                this.barDisplayLabels[i] = fitComponent(font, this.bars.get(i).label(), maxLabelW);
+            }
+
+            int lineCount = this.lines.size();
+            this.lineDisplayTexts = new Component[lineCount];
+            for (int i = 0; i < lineCount; i++) {
+                this.lineDisplayTexts[i] = fitComponent(font, this.lines.get(i).text(), innerSpan);
+            }
+        }
+
+        private static Component fitComponent(Font font, Component text, int maxWidth) {
+            if (font.width(text) <= maxWidth) {
+                return text;
+            }
+            String raw = text.getString();
+            String trimmed = maxWidth > 12 ? font.plainSubstrByWidth(raw, maxWidth - 6) + "…" : font.plainSubstrByWidth(raw, maxWidth);
+            return Component.literal(trimmed).withStyle(text.getStyle());
         }
 
         public int cardW() { return this.cardW; }
         public int cardH() { return this.cardH; }
         public boolean hasBody() { return this.hasBody; }
+        public Component displayTitle() { return this.displayTitle; }
         public int subtitleWidth() { return this.subtitleWidth; }
         public int bottomCounterWidth() { return this.bottomCounterWidth; }
         public int itemCountWidth(int i) { return this.itemCountWidths[i]; }
         public String itemTrimmedName(int i) { return this.itemTrimmedNames[i]; }
         public int barValueWidth(int i) { return this.barValueWidths[i]; }
+        public Component barDisplayLabel(int i) { return this.barDisplayLabels[i]; }
+        public Component lineDisplayText(int i) { return this.lineDisplayTexts[i]; }
     }
 
     private BlockHudState() { }

@@ -3,17 +3,14 @@ package ict.minesunshineone.kaleido.enhanced;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.DiscardedPayload;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.lang.ref.WeakReference;
 
@@ -47,18 +44,33 @@ public final class WaterSurfaceMotion {
             return movement;
         }
         Level level = actor.level();
-        BlockPos source = actor.blockPosition();
-        VoxelShape bounds = Shapes.create(actor.getBoundingBox().inflate(0.5));
+        int sx = actor.getBlockX();
+        int sy = actor.getBlockY();
+        int sz = actor.getBlockZ();
+        AABB bb = actor.getBoundingBox();
+        double minX = bb.minX - 0.5;
+        double minY = bb.minY - 0.5;
+        double minZ = bb.minZ - 0.5;
+        double maxX = bb.maxX + 0.5;
+        double maxY = bb.maxY + 0.5;
+        double maxZ = bb.maxZ + 0.5;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         double y = movement.y;
+        double actorY = actor.getY();
         for (int[] offset : OFFSETS) {
-            BlockPos pos = source.offset(offset[0], offset[1], offset[2]);
-            FluidState fluid = level.getFluidState(pos);
+            int px = sx + offset[0];
+            int py = sy + offset[1];
+            int pz = sz + offset[2];
+            cursor.set(px, py, pz);
+            FluidState fluid = level.getFluidState(cursor);
             if (fluid.isEmpty() || !fluid.is(FluidTags.WATER)) {
                 continue;
             }
-            VoxelShape shifted = Shapes.block().move(pos.getX(), pos.getY() + fluid.getOwnHeight(), pos.getZ());
-            if (Shapes.joinIsNotEmpty(shifted, bounds, BooleanOp.AND)) {
-                y = Math.max(y, shifted.max(Direction.Axis.Y) - actor.getY() - 1.0);
+            double surface = py + (double) fluid.getOwnHeight();
+            if (px < maxX && px + 1.0 > minX
+                    && surface < maxY && surface + 1.0 > minY
+                    && pz < maxZ && pz + 1.0 > minZ) {
+                y = Math.max(y, surface - actorY);
             }
         }
         if (y <= movement.y) {

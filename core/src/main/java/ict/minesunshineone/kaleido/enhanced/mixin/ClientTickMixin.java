@@ -9,6 +9,7 @@ import ict.minesunshineone.kaleido.enhanced.HudTextures;
 import ict.minesunshineone.kaleido.enhanced.OhhYeYeClientEffect;
 import ict.minesunshineone.kaleido.enhanced.SectionShapeClient;
 import ict.minesunshineone.kaleido.enhanced.ShakerUseOverlay;
+import ict.minesunshineone.kaleido.enhanced.SkewerHudState;
 import ict.minesunshineone.kaleido.enhanced.TipsyClientPrediction;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,6 +24,7 @@ abstract class ClientTickMixin {
     private void kaleido$invalidateHudTextures(CallbackInfo ci) {
         HudTextures.invalidate();
         BlockHudState.invalidateResources();
+        SkewerHudState.invalidateResources();
         OhhYeYeClientEffect.clear();
         HotFoodGuiBadgeCache.clear();
         EnhancedConfig.reloadIfLoaded();

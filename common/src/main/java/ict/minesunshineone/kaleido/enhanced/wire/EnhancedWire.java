@@ -275,7 +275,7 @@ public final class EnhancedWire {
                 int customModelData = buf.getInt();
                 int tintColor = buf.getInt();
                 int flags = buf.get() & 0xFF;
-                int count = buf.getInt();
+                int count = Math.clamp(buf.getInt(), 0, 999_999);
                 String label = readUtf8(buf);
                 if (label == null) {
                     return null;

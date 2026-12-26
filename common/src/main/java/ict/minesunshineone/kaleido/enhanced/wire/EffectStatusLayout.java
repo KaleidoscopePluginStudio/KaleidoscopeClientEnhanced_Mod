@@ -45,12 +45,22 @@ public final class EffectStatusLayout {
         }
         try {
             String[] parts = timeStr.split(":");
+            long totalSeconds;
             if (parts.length == 2) {
-                return (Integer.parseInt(parts[0]) * 60 + Integer.parseInt(parts[1])) * 20;
+                int m = Integer.parseInt(parts[0]);
+                int s = Integer.parseInt(parts[1]);
+                if (m < 0 || s < 0) return -1;
+                totalSeconds = m * 60L + s;
+            } else if (parts.length == 3) {
+                int h = Integer.parseInt(parts[0]);
+                int m = Integer.parseInt(parts[1]);
+                int s = Integer.parseInt(parts[2]);
+                if (h < 0 || m < 0 || s < 0) return -1;
+                totalSeconds = h * 3600L + m * 60L + s;
+            } else {
+                return -1;
             }
-            if (parts.length == 3) {
-                return (Integer.parseInt(parts[0]) * 3600 + Integer.parseInt(parts[1]) * 60 + Integer.parseInt(parts[2])) * 20;
-            }
+            return (int) Math.min(Integer.MAX_VALUE, totalSeconds * 20L);
         } catch (NumberFormatException ignored) {
         }
         return -1;

@@ -31,8 +31,14 @@ public final class OilPressMotion {
         private int start;
 
         public boolean accept(int sequence, int localTick) {
-            if (sequence <= this.latest) {
+            if (sequence == this.latest) {
                 return false;
+            }
+            if (sequence < this.latest) {
+                long elapsed = (long) localTick - this.start;
+                if (elapsed >= 0 && elapsed < DURATION_TICKS) {
+                    return false;
+                }
             }
             this.latest = sequence;
             this.start = localTick;

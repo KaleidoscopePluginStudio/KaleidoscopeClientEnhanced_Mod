@@ -29,6 +29,7 @@ public final class SkewerHudState {
     public static final int MINIMUM = 25;
 
     private static Display display;
+    private static int[] cachedAtlasDims;
 
     private record Glyph(char ch, Style style) { }
     public record Layer(int index, int argb) { }
@@ -41,6 +42,10 @@ public final class SkewerHudState {
 
     public static void clear() {
         display = null;
+    }
+
+    public static void invalidateResources() {
+        cachedAtlasDims = null;
     }
 
     private static String token(CustomData data) {
@@ -150,7 +155,13 @@ public final class SkewerHudState {
         int y = guiHeight - 54;
         int iconX = x + Math.round(WIDTH * MINIMUM / (float) duration) - ICON / 2;
         int iconY = y - (ICON - HEIGHT) / 2;
-        int[] dims = McCompat.atlasDimensions(mc, NS, ATLAS_PATH);
+        int[] dims = cachedAtlasDims;
+        if (dims == null) {
+            dims = McCompat.atlasDimensions(mc, NS, ATLAS_PATH);
+            if (dims[0] > 0 && dims[1] > 0) {
+                cachedAtlasDims = dims;
+            }
+        }
         return new Frame(fill, x, y, iconX, iconY, ready, dims[0], dims[1], current.layers);
     }
 

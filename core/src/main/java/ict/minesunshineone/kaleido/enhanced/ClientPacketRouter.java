@@ -136,7 +136,7 @@ public final class ClientPacketRouter {
     }
 
     public boolean receiveActionBar(ClientboundSetActionBarTextPacket packet) {
-        return SkewerHudOverlay.receive(listener, packet.text());
+        return BinderHud.receive(listener, packet.text()) || SkewerHudOverlay.receive(listener, packet.text());
     }
 
     public void forgetEntities(ClientboundRemoveEntitiesPacket packet) {
@@ -157,6 +157,7 @@ public final class ClientPacketRouter {
         if (Minecraft.getInstance().getConnection() == listener) BlockShapeGate.setSectionsActive(false);
         this.oil.reset(listener.getLevel() == null);
         UnifiedTrackedEffect.levelChanged(listener);
+        TundraClientPrediction.levelChanged(listener);
         AirJumpMotion.levelChanged(listener);
         BlockHudOverlay.clear(listener);
         ShakerUseOverlay.clear(listener);
@@ -184,6 +185,7 @@ public final class ClientPacketRouter {
         TipsyClientPrediction.reset();
         FlatulenceClientEffect.reset();
         OhhYeYeClientEffect.clear();
+        BinderHud.clear();
         SkewerHudOverlay.clear();
         SkewerLocalAudio.clear(mc.getSoundManager());
         HotFoodGuiBadgeCache.clear();

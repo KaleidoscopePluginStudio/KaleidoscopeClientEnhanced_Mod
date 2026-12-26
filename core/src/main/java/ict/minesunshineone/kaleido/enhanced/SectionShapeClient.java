@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.DiscardedPayload;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -16,7 +17,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Coordinate grants belong to the play listener, never to a global block state or its vanilla cache. */
 public final class SectionShapeClient {
@@ -26,6 +29,7 @@ public final class SectionShapeClient {
 
     private static final boolean DEBUG = Boolean.getBoolean("kaleidoscope.shapeDebug");
     private final ShapeSections<Entry> grants = new ShapeSections<>(Entry::new);
+    private volatile Set<Block> carriers = Set.of();
     private final int[] packets = new int[5];
     private int rejected, outlines, collisions, mismatches;
     private long lastReport;
@@ -44,6 +48,13 @@ public final class SectionShapeClient {
         ClientLevel level = Minecraft.getInstance().level;
         boolean accepted = EnhancedHandshake.isConnected(listener) && level != null && level == listener.getLevel()
                 && grants.receive(level, data, System.nanoTime());
+        if (accepted) {
+            if (data.length == 0) {
+                carriers = Set.of();
+            } else if (data[0] == 1) {
+                rebuildCarriers();
+            }
+        }
         if (DEBUG) {
             if (accepted) packets[data.length == 0 ? 0 : data[0]]++;
             else rejected++;
@@ -51,8 +62,28 @@ public final class SectionShapeClient {
         BlockShapeGate.setSectionsActive(grants.sectionCount() != 0);
     }
 
+    private void rebuildCarriers() {
+        Set<String> paths = new HashSet<>();
+        for (Entry entry : grants.dictionarySnapshot()) {
+            if (entry != null) paths.add(entry.path);
+        }
+        if (paths.isEmpty()) {
+            carriers = Set.of();
+            return;
+        }
+        Set<Block> blocks = new HashSet<>(paths.size() * 2);
+        for (Block block : BuiltInRegistries.BLOCK) {
+            var key = BuiltInRegistries.BLOCK.getKey(block);
+            if (key != null && "minecraft".equals(key.getNamespace()) && paths.contains(key.getPath())) {
+                blocks.add(block);
+            }
+        }
+        carriers = Set.copyOf(blocks);
+    }
+
     void reset(boolean disconnect) {
         grants.reset(disconnect);
+        if (disconnect) carriers = Set.of();
     }
 
     public static void tick() {
@@ -77,13 +108,14 @@ public final class SectionShapeClient {
     }
 
     public static VoxelShape lookup(BlockGetter level, BlockPos pos, BlockState state, boolean collision) {
-        if (!BlockShapeGate.hasSections() || !(level instanceof ClientLevel)) return null;
+        if (!BlockShapeGate.hasSections() || !(level instanceof ClientLevel) || state.isAir()) return null;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level != level) return null;
         ClientPacketListener listener = mc.getConnection();
         if (!(listener instanceof Connection connection) || listener.getLevel() != level
                 || !EnhancedHandshake.isConnected(listener)) return null;
         SectionShapeClient client = connection.kaleido$sectionShapes();
+        if (!client.carriers.contains(state.getBlock())) return null;
         Entry entry = client.grants.lookup(level, pos.getX(), pos.getY(), pos.getZ(), System.nanoTime());
         if (entry == null) return null;
         var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
@@ -129,7 +161,7 @@ public final class SectionShapeClient {
                         box.x1() / 256.0, box.y1() / 256.0, box.z1() / 256.0);
                 result = Shapes.joinUnoptimized(result, part, BooleanOp.OR);
             }
-            return result;
+            return result.optimize();
         }
     }
 }

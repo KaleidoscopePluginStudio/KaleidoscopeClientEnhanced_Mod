@@ -65,11 +65,15 @@ public final class ShapeSections<T> {
 
     public T lookup(Object level, int x, int y, int z, long now) {
         Scope<T> current = scope;
-        if (level == null || current.level != level) return null;
+        if (level == null || current.level != level || current.sections.isEmpty()) return null;
         Section section = current.sections.get(new Key(x >> 4, y >> 4, z >> 4));
         if (section == null || !section.live(now)) return null;
         int local = ((y & 15) << 8) | ((z & 15) << 4) | (x & 15);
         return current.dictionary.get(section.ids[local]); // Slot zero is always null.
+    }
+
+    public List<T> dictionarySnapshot() {
+        return scope.dictionary;
     }
 
     /** Reject malformed frames atomically: never install a prefix or extend a lease on failure. */

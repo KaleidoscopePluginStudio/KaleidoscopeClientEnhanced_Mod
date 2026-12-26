@@ -124,7 +124,8 @@ public enum UnifiedTrackedEffect {
         if (actor.level() != mc.level || listener == null || listener != owner.get()) {
             return false;
         }
-        boolean exact = requireExactLocalActor || this == DREAM;
+        boolean exact = requireExactLocalActor || this == DREAM || this == TRASH_CAN_SEAT
+                || this == FLATULENCE_SELF || this == REVERSE_GRAVITY || this == OHH_YE_YE;
         return actor == mc.player
                 ? (!exact || this.ownActor.get() == actor) && actor.getUUID().equals(this.ownCarrier)
                 : !this.remote.isEmpty() && trackedWorld.get() == mc.level && actor.getUUID().equals(this.remote.get(actor.getId()));

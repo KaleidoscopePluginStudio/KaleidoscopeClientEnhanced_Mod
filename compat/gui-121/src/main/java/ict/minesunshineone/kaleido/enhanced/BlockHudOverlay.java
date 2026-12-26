@@ -62,7 +62,7 @@ public final class BlockHudOverlay {
         int innerX = cardX + PAD_X;
         int innerRight = cardX + cardW - PAD_X;
 
-        graphics.drawString(font, card.title, innerX, curY, scaleAlpha(TITLE_COLOR, alpha));
+        graphics.drawString(font, card.displayTitle(), innerX, curY, scaleAlpha(TITLE_COLOR, alpha));
         if (card.subtitle != null) {
             graphics.drawString(font, card.subtitle, innerRight - card.subtitleWidth(), curY, scaleAlpha(SUBTITLE_COLOR, alpha));
         }
@@ -106,7 +106,7 @@ public final class BlockHudOverlay {
             int barW = innerRight - innerX;
             for (int i = 0; i < card.bars.size(); i++) {
                 PreparedBar bar = card.bars.get(i);
-                graphics.drawString(font, bar.label(), innerX, curY, scaleAlpha(ITEM_NAME_COLOR, alpha));
+                graphics.drawString(font, card.barDisplayLabel(i), innerX, curY, scaleAlpha(ITEM_NAME_COLOR, alpha));
                 if (bar.hasValue()) {
                     graphics.drawString(font, bar.valueText(), innerRight - card.barValueWidth(i), curY,
                             scaleAlpha(SUBTITLE_COLOR, alpha));
@@ -121,8 +121,9 @@ public final class BlockHudOverlay {
                 curY += 18;
             }
 
-            for (PreparedLine line : card.lines) {
-                graphics.drawString(font, line.text(), innerX, curY, scaleAlpha(line.color(), alpha));
+            for (int i = 0; i < card.lines.size(); i++) {
+                PreparedLine line = card.lines.get(i);
+                graphics.drawString(font, card.lineDisplayText(i), innerX, curY, scaleAlpha(line.color(), alpha));
                 curY += 11;
             }
         }

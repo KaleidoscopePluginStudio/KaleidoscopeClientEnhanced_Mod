@@ -71,6 +71,14 @@ public final class TundraClientPrediction {
         }
     }
 
+    public static void levelChanged(ClientPacketListener listener) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getConnection() == listener) {
+            TRACKED.clear();
+            trackedWorld.clear();
+        }
+    }
+
     public static void clear() {
         TRACKED.clear();
         trackedWorld.clear();

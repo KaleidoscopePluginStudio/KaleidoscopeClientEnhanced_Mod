@@ -28,6 +28,18 @@ public final class SkewerHudOverlay {
     }
 
     public static void extract(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+        var recipe = BinderHud.current();
+        if (recipe != null) {
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            int center = graphics.guiWidth() / 2;
+            int y = graphics.guiHeight() - 79;
+            var label = font.substrByWidth(recipe, Math.max(1, graphics.guiWidth() - 38));
+            int left = center - font.width(label) / 2;
+            graphics.fill(left - 9, y - 6, graphics.guiWidth() - left + 9, y + 15, 0xee30231b);
+            graphics.fill(left - 9, y - 6, graphics.guiWidth() - left + 9, y - 5, 0xffe5b76c);
+            graphics.text(font, label.getString(), left, y, 0xffffefd0);
+            return;
+        }
         Frame frame = SkewerHudState.prepareFrame(graphics.guiWidth(), graphics.guiHeight(), delta);
         if (frame == null) {
             return;
