@@ -23,6 +23,7 @@
     "TundraSnowMixin",
     "ItemStackSkewerMixin",
     "BlockShapeMixin",
+    "CarrierPredictionMixin",
     "EntityRenderStateMixin",
     "LivingEntityRenderStateMixin",
     "HumanoidRenderStateMixin",

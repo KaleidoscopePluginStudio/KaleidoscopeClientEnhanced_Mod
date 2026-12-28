@@ -25,6 +25,7 @@
     "TundraSnowMixin",
     "ItemStackSkewerMixin",
     "BlockShapeMixin",
+    "CarrierPredictionMixin",
     "LivingEntityRenderStateMixin",
     "HumanoidRenderStateMixin",
     "PlayerRenderStateMixin",

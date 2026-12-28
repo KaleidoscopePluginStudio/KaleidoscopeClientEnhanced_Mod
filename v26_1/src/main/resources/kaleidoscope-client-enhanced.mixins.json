@@ -24,6 +24,7 @@
     "TagNetworkPayloadAccessor",
     "ItemStackSkewerMixin",
     "BlockShapeMixin",
+    "CarrierPredictionMixin",
     "EntityRenderStateMixin",
     "LivingEntityRenderStateMixin",
     "HumanoidRenderStateMixin",

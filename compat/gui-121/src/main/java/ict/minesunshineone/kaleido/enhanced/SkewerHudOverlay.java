@@ -30,12 +30,16 @@ public final class SkewerHudOverlay {
         if (recipe != null) {
             var font = net.minecraft.client.Minecraft.getInstance().font;
             int center = graphics.guiWidth() / 2;
-            int y = graphics.guiHeight() - 79;
-            var label = font.substrByWidth(recipe, Math.max(1, graphics.guiWidth() - 38));
-            int left = center - font.width(label) / 2;
-            graphics.fill(left - 9, y - 6, graphics.guiWidth() - left + 9, y + 15, 0xee30231b);
-            graphics.fill(left - 9, y - 6, graphics.guiWidth() - left + 9, y - 5, 0xffe5b76c);
-            graphics.drawString(font, label.getString(), left, y, 0xffffefd0);
+            int y = graphics.guiHeight() - 91;
+            int width = Math.max(1, graphics.guiWidth() - 38);
+            var title = font.substrByWidth(recipe, width).getString();
+            var controls = font.substrByWidth(BinderHud.CONTROLS, width).getString();
+            int half = (Math.max(font.width(title), font.width(controls)) + 1) / 2 + 10;
+            graphics.fill(center - half, y - 6, center + half, y + 27, 0xee30231b);
+            graphics.fill(center - half, y - 6, center + half, y - 5, 0xffe5b76c);
+            graphics.fill(center - half + 6, y + 11, center + half - 6, y + 12, 0x665f4834);
+            graphics.drawString(font, title, center - font.width(title) / 2, y, 0xffffefd0);
+            graphics.drawString(font, controls, center - font.width(controls) / 2, y + 15, 0xffe5bb83);
             return;
         }
         Frame frame = SkewerHudState.prepareFrame(graphics.guiWidth(), graphics.guiHeight(), delta);
