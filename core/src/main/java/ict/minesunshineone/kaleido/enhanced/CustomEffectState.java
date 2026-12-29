@@ -125,10 +125,12 @@ public final class CustomEffectState {
 
     public static Collection<LerpingBossEvent> filterOrdinaryBossBars(Collection<LerpingBossEvent> events) {
         bind(Minecraft.getInstance().getConnection());
-        int count = 0;
+        CACHE.active(events, CustomEffectState::markedTitle, CustomEffectState::decodeFallbackBossBar);
+        int count = 0, marked = 0;
         boolean unchanged = true;
         for (LerpingBossEvent event : events) {
-            if (markedTitle(event) != null) continue;
+            Component title = markedTitle(event);
+            if (title != null && CACHE.represented(marked++, title)) continue;
             if (count >= ordinaryBars.size() || ordinaryBars.get(count) != event) unchanged = false;
             count++;
         }
@@ -138,8 +140,10 @@ public final class CustomEffectState {
         }
         if (unchanged && count == ordinaryBars.size()) return ordinaryBars;
         List<LerpingBossEvent> filtered = new ArrayList<>(count);
+        marked = 0;
         for (LerpingBossEvent event : events) {
-            if (markedTitle(event) == null) filtered.add(event);
+            Component title = markedTitle(event);
+            if (title == null || !CACHE.represented(marked++, title)) filtered.add(event);
         }
         // Do not retain arbitrarily large collections of unrelated events.
         if (count > MAX_CACHED_ORDINARY_BARS) {
@@ -217,12 +221,11 @@ public final class CustomEffectState {
             String plainText = ((PlainTextContents) time.getContents()).text();
             EffectStatusLayout.FallbackMarker marker = EffectStatusLayout.parseFallbackMarker(
                     icon.getStyle().getInsertion(), plainText);
-            if (marker != null && isValidResourceSegment(marker.namespace(), false)
-                    && isValidResourceSegment(marker.path(), true)) {
-                result.add(new SyncedEffect(marker.namespace(), marker.path(), marker.amplifier(),
-                        marker.remainingTicks(), EnhancedEffectNames.guessFallbackCategory(marker.path()),
-                        -1, "", icon, marker.timeText()));
-            }
+            if (marker == null || !isValidResourceSegment(marker.namespace(), false)
+                    || !isValidResourceSegment(marker.path(), true)) return List.of();
+            result.add(new SyncedEffect(marker.namespace(), marker.path(), marker.amplifier(),
+                    marker.remainingTicks(), EnhancedEffectNames.guessFallbackCategory(marker.path()),
+                    -1, "", icon, marker.timeText()));
         }
         return List.copyOf(result);
     }

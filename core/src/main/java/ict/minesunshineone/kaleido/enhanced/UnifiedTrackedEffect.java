@@ -143,7 +143,7 @@ public enum UnifiedTrackedEffect {
         if (level == null || listener == null || listener != owner.get()) {
             return;
         }
-        if (localPlayer != null && localPlayer.level() == level && localPlayer.getUUID().equals(this.ownCarrier)) {
+        if (localPlayer == mc.player && localPlayer != null && localPlayer.level() == level && active(localPlayer)) {
             target.add(localPlayer.getId());
         }
         if (trackedWorld.get() == level && !this.remote.isEmpty()) {
@@ -151,7 +151,7 @@ public enum UnifiedTrackedEffect {
             while (it.hasNext()) {
                 var entry = it.next();
                 Entity entity = level.getEntity(entry.getIntKey());
-                if (entity instanceof LivingEntity && entity.getUUID().equals(entry.getValue())) {
+                if (entity != mc.player && entity instanceof LivingEntity && entity.getUUID().equals(entry.getValue())) {
                     target.add(entry.getIntKey());
                 }
             }

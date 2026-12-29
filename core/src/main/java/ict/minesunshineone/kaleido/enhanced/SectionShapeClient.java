@@ -17,6 +17,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -30,12 +32,15 @@ public final class SectionShapeClient {
     private static final boolean DEBUG = Boolean.getBoolean("kaleidoscope.shapeDebug");
     private final ShapeSections<Entry> grants = new ShapeSections<>(Entry::new);
     private volatile Set<Block> carriers = Set.of();
-    private final int[] packets = new int[5];
+    private final int[] packets = new int[6];
     private int rejected, outlines, collisions, mismatches;
     private long lastReport;
 
     void offer(ClientPacketListener listener, byte[] data) {
         if (!grants.offer(EnhancedHandshake.isConnected(listener), data)) return;
+        // Older servers ignore this optional capability and still receive the original ACK.
+        listener.send(new ServerboundCustomPayloadPacket(new DiscardedPayload(
+                ClientIds.of(EnhancedPayloads.SHAPE_OFFER.id().getNamespace(), ShapeSections.APPEND))));
         listener.send(acknowledgement());
         if (DEBUG) LoggerFactory.getLogger("KaleidoscopeClientEnhanced").info("[shape] offer acknowledged");
     }
@@ -51,7 +56,7 @@ public final class SectionShapeClient {
         if (accepted) {
             if (data.length == 0) {
                 carriers = Set.of();
-            } else if (data[0] == 1) {
+            } else if (data[0] == 1 || data[0] == ShapeSections.PAGE) {
                 rebuildCarriers();
             }
         }
@@ -62,21 +67,23 @@ public final class SectionShapeClient {
         BlockShapeGate.setSectionsActive(grants.sectionCount() != 0);
     }
 
-    private void rebuildCarriers() {
-        Set<String> paths = new HashSet<>();
-        for (Entry entry : grants.dictionarySnapshot()) {
-            if (entry != null) paths.add(entry.path);
-        }
-        if (paths.isEmpty()) {
-            carriers = Set.of();
-            return;
-        }
-        Set<Block> blocks = new HashSet<>(paths.size() * 2);
-        for (Block block : (Iterable<Block>) BuiltInRegistries.BLOCK) {
-            var key = BuiltInRegistries.BLOCK.getKey(block);
-            if (key != null && "minecraft".equals(key.getNamespace()) && paths.contains(key.getPath())) {
-                blocks.add(block);
+    // Vanilla registry entries are stable; never walk the whole registry for each new bottle.
+    private static final class VanillaBlocks {
+        static final Map<String, Block> BY_PATH = new HashMap<>();
+        static {
+            for (Block block : (Iterable<Block>) BuiltInRegistries.BLOCK) {
+                var key = BuiltInRegistries.BLOCK.getKey(block);
+                if (key != null && "minecraft".equals(key.getNamespace())) BY_PATH.put(key.getPath(), block);
             }
+        }
+    }
+
+    private void rebuildCarriers() {
+        Set<Block> blocks = new HashSet<>();
+        for (Entry entry : grants.dictionarySnapshot()) {
+            if (entry == null) continue;
+            Block block = VanillaBlocks.BY_PATH.get(entry.path);
+            if (block != null) blocks.add(block);
         }
         carriers = Set.copyOf(blocks);
     }
@@ -101,8 +108,8 @@ public final class SectionShapeClient {
         if (grants.sectionCount() + rejected + outlines + collisions + mismatches == 0
                 && Arrays.stream(packets).sum() == 0) return;
         LoggerFactory.getLogger("KaleidoscopeClientEnhanced").info(
-                "[shape] sections={} clear={} dictionary={} replace={} delta={} renew={} rejected={} outlineHits={} collisionHits={} carrierMismatch={}",
-                grants.sectionCount(), packets[0], packets[1], packets[2], packets[3], packets[4], rejected, outlines, collisions, mismatches);
+                "[shape] sections={} clear={} dictionary={} replace={} delta={} renew={} pages={} rejected={} outlineHits={} collisionHits={} carrierMismatch={}",
+                grants.sectionCount(), packets[0], packets[1], packets[2], packets[3], packets[4], packets[5], rejected, outlines, collisions, mismatches);
         Arrays.fill(packets, 0);
         rejected = outlines = collisions = mismatches = 0;
     }
@@ -149,7 +156,8 @@ public final class SectionShapeClient {
             VoxelShape cached = useCollision ? collision : outline;
             if (cached != null) return cached;
             VoxelShape shape = build(useCollision ? definition.collision() : definition.outline());
-            if (useCollision) collision = shape;
+            if (definition.outline() == definition.collision()) outline = collision = shape;
+            else if (useCollision) collision = shape;
             else outline = shape;
             return shape;
         }

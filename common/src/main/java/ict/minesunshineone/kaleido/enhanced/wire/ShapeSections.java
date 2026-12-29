@@ -15,6 +15,9 @@ import java.util.regex.Pattern;
 /** One play listener, one writer. Readers see a whole section and its matching dictionary. */
 public final class ShapeSections<T> {
     public static final String OFFER = "shape/offer/v1";
+    public static final String APPEND = "shape/append/v1";
+    public static final int PAGE = 5;
+    private static final int MAX_LOCAL = 4096;
     public static final String SECTION = "shape/section/v1";
     private static final int MAX_IDS = 512, MAX_NAME = 64, MAX_BOXES = 16, CELLS = 4096, MAX_SECTIONS = 128;
     public static final int MAX_BYTES = 3 + MAX_IDS * (2 + 1 + MAX_NAME + 2 * (1 + MAX_BOXES * 12));
@@ -132,7 +135,7 @@ public final class ShapeSections<T> {
         ByteBuffer buf = ByteBuffer.wrap(data);
         int op = buf.get() & 255;
         try {
-            if (op == 1) return replaceDictionary(level, buf);
+            if (op == 1 || op == PAGE) return dictionary(level, current, buf, op == PAGE);
             if (op < 2 || op > 4 || current.dictionary.isEmpty()) return false;
             if (current.level == null) current = new Scope<>(level, current.dictionary);
             if (!update(current, op, buf, now)) return false;
@@ -143,30 +146,36 @@ public final class ShapeSections<T> {
         }
     }
 
-    private boolean replaceDictionary(Object level, ByteBuffer buf) {
+    private boolean dictionary(Object level, Scope<T> current, ByteBuffer buf, boolean page) {
+        int first = page ? buf.getChar() : 0;
         int count = buf.getChar();
-        if (count > MAX_IDS) return false;
-        List<T> next = new ArrayList<>(Collections.nCopies(MAX_IDS + 1, null));
+        if (count > MAX_IDS || page && (count == 0 || first == 0 || first + count > MAX_LOCAL + 1)) return false;
+        boolean append = first > 1;
+        if (append && first != current.dictionary.size()) return false;
+        List<T> next = new ArrayList<>(page ? first + count : MAX_IDS + 1);
+        if (append) next.addAll(current.dictionary);
+        else next.addAll(Collections.nCopies(page ? 1 : MAX_IDS + 1, null));
         for (int i = 0; i < count; i++) {
-            int id = buf.getChar(), length = buf.get() & 255;
-            if (id == 0 || id > MAX_IDS || next.get(id) != null || length == 0 || length > MAX_NAME) return false;
+            int id = page ? first + i : buf.getChar(), length = buf.get() & 255;
+            if (length == 0 || length > MAX_NAME || !page && (id == 0 || id > MAX_IDS || next.get(id) != null)) return false;
             byte[] name = new byte[length];
             buf.get(name);
             String carrier = new String(name, StandardCharsets.US_ASCII);
             if (!CARRIER.matcher(carrier).matches()) return false;
-            List<Box> outline = boxes(buf);
+            List<Box> outline = boxes(buf, buf.get() & 255);
             if (outline == null) return false;
-            List<Box> collision = boxes(buf);
+            int collisionCount = buf.get() & 255;
+            List<Box> collision = page && collisionCount == 255 ? outline : boxes(buf, collisionCount);
             if (collision == null) return false;
-            next.set(id, compile.apply(new Definition(carrier, outline, collision)));
+            T entry = compile.apply(new Definition(carrier, outline, collision));
+            if (page) next.add(entry); else next.set(id, entry);
         }
         if (buf.hasRemaining()) return false;
-        scope = new Scope<>(level, next);
+        scope = append ? new Scope<>(level, next, current.sections, current.table) : new Scope<>(level, next);
         return true;
     }
 
-    private static List<Box> boxes(ByteBuffer buf) {
-        int count = buf.get() & 255;
+    private static List<Box> boxes(ByteBuffer buf, int count) {
         if (count > MAX_BOXES) return null;
         List<Box> result = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
@@ -203,7 +212,7 @@ public final class ShapeSections<T> {
         BitSet seen = new BitSet(CELLS);
         for (int i = 0; i < count; i++) {
             int local = buf.getChar(), id = buf.getChar();
-            if (local >= CELLS || seen.get(local) || id > MAX_IDS || (id != 0 && current.dictionary.get(id) == null)) {
+            if (local >= CELLS || seen.get(local) || id >= current.dictionary.size() || (id != 0 && current.dictionary.get(id) == null)) {
                 return false;
             }
             seen.set(local);

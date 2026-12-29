@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Legacy overrides take precedence; leased collision also governs push-out from partial barriers. */
+/** Prefer the server's per-position shape. Legacy carrier-wide shapes are a fallback only. */
 @Mixin(BlockBehaviour.BlockStateBase.class)
 abstract class BlockShapeMixin {
     @Unique private static final VoxelShape kaleido$floor = Block.box(1, 0, 1, 15, 1, 15);
@@ -104,10 +104,8 @@ abstract class BlockShapeMixin {
     private void kaleido$shape(BlockGetter level, BlockPos pos, boolean collision, CallbackInfoReturnable<VoxelShape> cir) {
         BlockState state = (BlockState) (Object) this;
         if (state.isAir()) return;
-        VoxelShape shape = kaleido$legacyShape(level);
-        if (shape == null) {
-            shape = SectionShapeClient.lookup(level, pos, state, collision);
-        }
+        VoxelShape shape = SectionShapeClient.lookup(level, pos, state, collision);
+        if (shape == null) shape = kaleido$legacyShape(level);
         if (shape != null) cir.setReturnValue(shape);
     }
 
@@ -131,9 +129,8 @@ abstract class BlockShapeMixin {
 
     @Inject(method = "getBlockSupportShape(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/phys/shapes/VoxelShape;",
             at = @At("HEAD"), cancellable = true)
-    private void kaleido$legacySupport(BlockGetter level, BlockPos pos, CallbackInfoReturnable<VoxelShape> cir) {
-        VoxelShape shape = kaleido$legacyShape(level);
-        if (shape != null) cir.setReturnValue(shape);
+    private void kaleido$support(BlockGetter level, BlockPos pos, CallbackInfoReturnable<VoxelShape> cir) {
+        kaleido$shape(level, pos, true, cir);
     }
 
     @Inject(method = "isSuffocating(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z",
@@ -155,19 +152,17 @@ abstract class BlockShapeMixin {
 
     @Inject(method = "isCollisionShapeFullBlock", at = @At("HEAD"), cancellable = true)
     private void kaleido$fullBlock(BlockGetter level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (kaleido$legacyShape(level) != null) {
-            cir.setReturnValue(false);
-            return;
-        }
         VoxelShape shape = SectionShapeClient.lookup(level, pos, (BlockState) (Object) this, true);
         if (shape != null) cir.setReturnValue(Block.isShapeFullBlock(shape));
+        else if (kaleido$legacyShape(level) != null) cir.setReturnValue(false);
     }
 
     @Inject(method = "isFaceSturdy(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/block/SupportType;)Z",
             at = @At("HEAD"), cancellable = true)
-    private void kaleido$paintingSturdy(BlockGetter level, BlockPos pos, Direction direction, net.minecraft.world.level.block.SupportType support, CallbackInfoReturnable<Boolean> cir) {
-        if (BlockShapeGate.hasLegacyShapes() && kaleido$painting(level) != null) {
-            cir.setReturnValue(support.isSupporting((BlockState) (Object) this, level, pos, direction));
+    private void kaleido$sturdy(BlockGetter level, BlockPos pos, Direction direction, net.minecraft.world.level.block.SupportType support, CallbackInfoReturnable<Boolean> cir) {
+        BlockState state = (BlockState) (Object) this;
+        if (SectionShapeClient.lookup(level, pos, state, true) != null || kaleido$legacyShape(level) != null) {
+            cir.setReturnValue(support.isSupporting(state, level, pos, direction));
         }
     }
 

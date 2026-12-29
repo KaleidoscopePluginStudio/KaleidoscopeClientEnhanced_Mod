@@ -78,6 +78,11 @@ public final class AirJumpMotion {
                 && actor.getUUID().equals(identity) ? amplifier : -1;
     }
 
+    private static boolean usableElytra(LocalPlayer self) {
+        var chest = self.getItemBySlot(EquipmentSlot.CHEST);
+        return chest.is(Items.ELYTRA) && (!chest.isDamageableItem() || chest.getDamageValue() < chest.getMaxDamage() - 1);
+    }
+
     public static boolean tryJump(LocalPlayer self, boolean reversed) {
         int level = amplifier(self);
         if (level < 0) {
@@ -92,7 +97,7 @@ public final class AirJumpMotion {
             falling = reversed ? y > 0 : y < 0;
         }
         boolean allowed = falling && !self.getAbilities().flying && !self.isFallFlying() && !self.isPassenger()
-                && !self.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA) && !self.isInWater()
+                && !self.isInWater() && !usableElytra(self)
                 && !self.hasEffect(MobEffects.LEVITATION);
         return JUMPS.step(level, grounded, climbable, allowed, falling, jumping);
     }

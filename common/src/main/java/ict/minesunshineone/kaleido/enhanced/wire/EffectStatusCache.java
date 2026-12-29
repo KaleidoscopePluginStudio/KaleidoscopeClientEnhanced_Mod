@@ -90,6 +90,18 @@ public final class EffectStatusCache<T, E extends EffectStatusCache.Entry> {
         return snapshot;
     }
 
+    /** Only suppress a legacy title if every row it describes made it into the merged HUD. */
+    public boolean represented(int index, T title) {
+        if (index >= bars.size() || snapshot == null) return false;
+        var bar = bars.get(index);
+        if (bar.title() != title || bar.effects().isEmpty()) return false;
+        if (snapshot.size() < MAX_ENTRIES) return true;
+        for (E effect : bar.effects()) {
+            if (snapshot.stream().noneMatch(row -> row.idString.equals(effect.idString))) return false;
+        }
+        return true;
+    }
+
     private List<E> merge() {
         if (sources.isEmpty() && bars.isEmpty()) return List.of();
         LinkedHashMap<String, E> merged = new LinkedHashMap<>();
