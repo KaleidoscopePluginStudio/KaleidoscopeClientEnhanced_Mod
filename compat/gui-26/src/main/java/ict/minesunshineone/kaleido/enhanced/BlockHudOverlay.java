@@ -30,7 +30,7 @@ public final class BlockHudOverlay {
 
     public static void extract(GuiGraphicsExtractor graphics) {
         EnhancedConfigData config = EnhancedConfig.get();
-        if (!config.blockHudEnabled) {
+        if (!config.blockHudEnabled || isHandledByJade()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
