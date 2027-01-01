@@ -1,7 +1,6 @@
 package ict.minesunshineone.kaleido.enhanced;
 
 import ict.minesunshineone.kaleido.enhanced.wire.EnhancedWire;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -49,8 +48,10 @@ public final class BlockHudState {
     private static PreparedCard currentCard;
     private static float fadeAlpha = 0.0f;
     private static long lastRenderNanos = 0L;
-    private static long cardRevision;
-    private static long jadeSuppliedRevision = -1L;
+    // The server can renew an identical packet indefinitely, even after Jade has been hidden.
+    private static final long JADE_GRACE_NANOS = 250_000_000L;
+    private static WeakReference<Object> jadeTooltip = new WeakReference<>(null);
+    private static long jadeRenderedAt;
 
     public record PreparedItem(
             ItemStack stack,
@@ -242,8 +243,7 @@ public final class BlockHudState {
         boolean wasEmpty = currentPacket == null || owner.get() != listener;
         currentPacket = packet;
         currentCard = null;
-        cardRevision++;
-        jadeSuppliedRevision = -1L;
+        resetJade();
         if (owner.get() != listener) {
             owner = new WeakReference<>(listener);
         }
@@ -268,7 +268,7 @@ public final class BlockHudState {
             lastPayload = null;
             lastRenderNanos = 0L;
             fadeAlpha = 0.0f;
-            jadeSuppliedRevision = -1L;
+            resetJade();
             owner.clear();
         }
     }
@@ -276,6 +276,7 @@ public final class BlockHudState {
     // The server can renew an unchanged card. Keep its packet, lease and fade across reloads.
     public static void invalidateResources() {
         currentCard = null;
+        resetJade();
     }
 
     public static PreparedCard currentCard(Minecraft mc) {
@@ -297,23 +298,24 @@ public final class BlockHudState {
         return resolveCurrentCard(mc);
     }
 
-    /**
-     * True once Jade has actually integrated the current server-driven card into its tooltip.
-     * The overlay is hidden only then; targets Jade skips (ignored blocks, hidden interaction entities,
-     * large multi-block helper targets, or no target at all) keep the overlay as a fallback.
-     */
-    public static boolean isHandledByJade() {
-        return EnhancedConfig.get().blockHudUseJade
-                && currentPacket != null
-                && jadeSuppliedRevision == cardRevision
-                && FabricLoader.getInstance().isModLoaded("jade");
+    private static void resetJade() {
+        jadeTooltip.clear();
+        jadeRenderedAt = 0L;
     }
 
-    /** Called by the optional Jade provider after the current card was appended to a tooltip. */
-    public static void markJadeSupplied() {
-        if (currentPacket != null) {
-            jadeSuppliedRevision = cardRevision;
-        }
+    // A provider can be called for a hidden details box. Only a render of that exact tooltip
+    // suppresses the standalone card. Do not retain Jade objects or link its API from core.
+    public static void trackJadeTooltip(Object tooltip) {
+        if (jadeTooltip.get() != tooltip) jadeTooltip = new WeakReference<>(tooltip);
+    }
+
+    public static void jadeRendered(Object tooltip) {
+        jadeRenderedAt = tooltip != null && jadeTooltip.get() == tooltip ? System.nanoTime() : 0L;
+    }
+
+    public static boolean isHandledByJade() {
+        return jadeRenderedAt != 0L && EnhancedConfig.get().blockHudUseJade
+                && System.nanoTime() - jadeRenderedAt < JADE_GRACE_NANOS;
     }
 
     private static PreparedCard resolveCurrentCard(Minecraft mc) {

@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
+import snownee.jade.api.JadeIds;
 import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.Element;
 import snownee.jade.api.ui.JadeUI;
@@ -31,6 +32,11 @@ public enum BlockHudComponentProvider implements IBlockComponentProvider {
         BlockHudState.PreparedCard card = BlockHudState.jadeCard(Minecraft.getInstance());
         if (card == null) {
             return;
+        }
+        // A projected crop can look like a vanilla potato at age 6 even when it is ripe.
+        // Replace only Jade's vanilla estimate, and only when the server supplies a value.
+        if (card.bars.size() == 1 && card.bars.getFirst().hasValue()) {
+            tooltip.remove(JadeIds.MC_CROP_PROGRESS);
         }
         var rows = BlockHudJadeContent.rows(card, clientConfig.blockHudBottomCounter, tooltip.getNarration());
         for (BlockHudJadeContent.Row row : rows) {
@@ -54,7 +60,7 @@ public enum BlockHudComponentProvider implements IBlockComponentProvider {
                 tooltip.append(row.text());
             }
         }
-        BlockHudState.markJadeSupplied();
+        if (!rows.isEmpty()) BlockHudState.trackJadeTooltip(tooltip);
     }
 
     @Override

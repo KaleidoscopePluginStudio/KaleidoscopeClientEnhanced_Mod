@@ -1,5 +1,6 @@
 package ict.minesunshineone.kaleido.enhanced.jade;
 
+import ict.minesunshineone.kaleido.enhanced.BlockHudState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
@@ -16,5 +17,6 @@ public final class JadeBlockHudPlugin implements IWailaPlugin {
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(BlockHudComponentProvider.INSTANCE, Block.class);
         registration.registerEntityComponent(BlockHudEntityComponentProvider.INSTANCE, Entity.class);
+        registration.addAfterRenderCallback((box, bounds, graphics, accessor) -> BlockHudState.jadeRendered(box.getTooltip()));
     }
 }

@@ -4,7 +4,7 @@ plugins {
 
 def resolvedVersion = providers.gradleProperty('modVersion')
         .orElse(providers.gradleProperty('version'))
-        .orElse('26.12.27')
+        .orElse('27.1.1')
         .get()
 
 // Optional Jade integration is compiled against the Jade API matching each target MC version.
@@ -100,6 +100,7 @@ ext.configureRemapTarget = { Project sub, Map cfg ->
             maven {
                 name = 'Modrinth'
                 url = 'https://api.modrinth.com/maven'
+                content { includeModule 'maven.modrinth', 'jade' }
             }
         }
     }
@@ -195,7 +196,7 @@ ext.configureUnobfTarget = { Project sub, Map cfg ->
             implementation "net.fabricmc:fabric-loader:${loaderVersion}"
         }
         if (jadeVersion != null) {
-            // 26.x / 1.21.11+ jars are already in Mojang mappings; no remap is needed.
+            // 26.x jars are already in Mojang mappings; no remap is needed.
             compileOnly("maven.modrinth:jade:${jadeVersion}") {
                 transitive = false
             }
@@ -207,6 +208,7 @@ ext.configureUnobfTarget = { Project sub, Map cfg ->
             maven {
                 name = 'Modrinth'
                 url = 'https://api.modrinth.com/maven'
+                content { includeModule 'maven.modrinth', 'jade' }
             }
         }
     }
