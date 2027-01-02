@@ -66,11 +66,19 @@ public final class ClientPacketRouter {
         } else if (type == EnhancedPayloads.SHAPE_SECTION) {
             shapes.receive(listener, data);
         } else if (type == EnhancedPayloads.EFFECT_SYNC) {
-            CustomEffectHud.receiveSync(listener, data);
+            CustomEffectState.receiveSync(listener, data);
+        } else if (type == EnhancedPayloads.CATALOG_OFFER) {
+            ClientGuide.offer(listener, data);
+        } else if (type == EnhancedPayloads.CATALOG) {
+            ClientGuide.receive(listener, data);
+        } else if (type == EnhancedPayloads.INSPECT_OFFER) {
+            InspectionState.offer(listener, data);
+        } else if (type == EnhancedPayloads.INSPECT) {
+            InspectionState.receive(listener, data);
         } else if (type == EnhancedPayloads.BLOCK_HUD) {
-            BlockHudOverlay.receive(listener, data);
+            BlockHudState.receive(listener, data);
         } else if (type == EnhancedPayloads.SHAKER_USE) {
-            ShakerUseOverlay.receive(listener, data);
+            ShakerUseState.receive(listener, data);
         } else if (type == EnhancedPayloads.FLATULENCE_SELF) {
             UnifiedTrackedEffect.FLATULENCE_SELF.receive(listener, data);
         } else if (type == EnhancedPayloads.TRASH_CAN_SEAT) {
@@ -80,7 +88,7 @@ public final class ClientPacketRouter {
         } else if (type == EnhancedPayloads.OHH_YE_YE) {
             UnifiedTrackedEffect.OHH_YE_YE.receive(listener, data);
         } else if (type == EnhancedPayloads.TREASURE_SENSE) {
-            TreasureSenseClientEffect.receive(listener, data);
+            TreasureSenseState.receive(listener, data);
         } else if (type == EnhancedPayloads.HOSTILE_DETECTION) {
             UnifiedTrackedEffect.HOSTILE_DETECTION.receive(listener, data);
         } else if (type == EnhancedPayloads.BOATING_MASTER) {
@@ -136,7 +144,7 @@ public final class ClientPacketRouter {
     }
 
     public boolean receiveActionBar(ClientboundSetActionBarTextPacket packet) {
-        return BinderHud.receive(listener, packet.text()) || SkewerHudOverlay.receive(listener, packet.text());
+        return BinderHud.receive(listener, packet.text()) || SkewerHudState.receive(listener, packet.text());
     }
 
     public void forgetEntities(ClientboundRemoveEntitiesPacket packet) {
@@ -159,9 +167,10 @@ public final class ClientPacketRouter {
         UnifiedTrackedEffect.levelChanged(listener);
         TundraClientPrediction.levelChanged(listener);
         AirJumpMotion.levelChanged(listener);
-        BlockHudOverlay.clear(listener);
-        ShakerUseOverlay.clear(listener);
-        TreasureSenseClientEffect.clear(listener);
+        InspectionState.clear(listener);
+        BlockHudState.clear(listener);
+        ShakerUseState.clear(listener);
+        TreasureSenseState.clear(listener);
         if (listener.getLevel() != null) {
             return;
         }
@@ -169,7 +178,7 @@ public final class ClientPacketRouter {
         this.paintingMask = 0;
         this.hasPaintingMask = false;
         EnhancedHandshake.clear(listener);
-        CustomEffectHud.clear(listener);
+        CustomEffectState.clear(listener);
         BoatingMasterClientEffect.clear(listener);
         WaterSurfaceMotion.clear(listener);
 
@@ -182,11 +191,11 @@ public final class ClientPacketRouter {
         BlockShapeGate.reset();
         TundraClientPrediction.clear();
         NumbClientPrediction.clear();
-        TipsyClientPrediction.reset();
+        TipsyState.reset();
         FlatulenceClientEffect.reset();
         OhhYeYeClientEffect.clear();
         BinderHud.clear();
-        SkewerHudOverlay.clear();
+        SkewerHudState.clear();
         SkewerLocalAudio.clear(mc.getSoundManager());
         HotFoodGuiBadgeCache.clear();
     }

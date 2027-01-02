@@ -14,6 +14,9 @@
   "inventoryEffectPanelEnabled": true,
   "blockHudEnabled": true,
   "blockHudUseJade": true,
+  "blockHudUseWthit": true,
+  "catalogEnabled": true,
+  "creativeCatalogEnabled": true,
   "blockHudBottomCounter": true,
   "blockHudOffsetX": 0,
   "blockHudOffsetY": 0,
@@ -31,7 +34,10 @@
 | `vanillaTopRightEffectHud` | `true` | 是否启用右上角原版风格 24×24 状态效果 HUD |
 | `inventoryEffectPanelEnabled` | `true` | 是否在物品栏状态效果面板中合并展示自定义效果（方便与第三方状态栏模组兼容） |
 | `blockHudEnabled` | `true` | 是否启用注视方块 HUD 信息卡片（Jade 模式下仍作为总开关） |
-| `blockHudUseJade` | `true` | 安装 Jade 时优先把方块 HUD 内容并入 Jade 提示（方块与家具 `interaction` 实体）；Jade 未显示该目标时自动回退本模组悬浮卡片。设为 `false` 始终使用悬浮卡片 |
+| `blockHudUseJade` | `true` | 安装 Jade 时优先把方块 HUD 内容并入 Jade 提示（方块与家具 `interaction` 实体）；Jade 未显示该目标时自动回退本模组悬浮卡片。若关闭也可由 WTHIT 接管 |
+| `blockHudUseWthit` | `true` | 允许把已确认目标的信息并入 WTHIT。双查看器环境优先 Jade，两个开关都关闭时仅由本模组绘制业务卡片 |
+| `catalogEnabled` | `true` | 接收当前服务器为此玩家授权的物品和配方。改动后重新连接服务器，不影响方块 HUD |
+| `creativeCatalogEnabled` | `true` | 创造模式物品栏的搜索结果及分类按钮。关闭后不影响 JEI / REI |
 | `blockHudBottomCounter` | `true` | 是否显示方块 HUD 底部计数栏（Jade 模式下作为最后一行文本） |
 | `blockHudOffsetX` | `0` | 方块 HUD 水平像素偏移（范围 `-400`–`400`，方便与 Jade / WTHIT / AppleSkin 避让） |
 | `blockHudOffsetY` | `0` | 方块 HUD 垂直像素偏移（范围 `-300`–`300`） |

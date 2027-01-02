@@ -47,6 +47,10 @@ public record EnhancedPayloads(Type<EnhancedPayloads> type, byte[] data, boolean
     public static final Type<EnhancedPayloads> CLIENT_ENHANCED = type(EnhancedWire.CLIENT_ENHANCED_CHANNEL);
     public static final Type<EnhancedPayloads> NO_HUD = type(EnhancedWire.NO_HUD_CHANNEL);
     public static final Type<EnhancedPayloads> EFFECT_SYNC = type(EnhancedWire.EFFECT_SYNC_CHANNEL);
+    public static final Type<EnhancedPayloads> CATALOG_OFFER = type("catalog_offer/v1");
+    public static final Type<EnhancedPayloads> CATALOG = type("catalog/v1");
+    public static final Type<EnhancedPayloads> INSPECT_OFFER = type("inspect_offer/v1");
+    public static final Type<EnhancedPayloads> INSPECT = type("inspect/v1");
     public static final Type<EnhancedPayloads> BLOCK_HUD = type(EnhancedWire.BLOCK_HUD_CHANNEL);
     public static final Type<EnhancedPayloads> FLATULENCE_SELF = type(EnhancedWire.FLATULENCE_SELF_CHANNEL);
     public static final Type<EnhancedPayloads> TRASH_CAN_SEAT = type(EnhancedWire.TRASH_CAN_SEAT_CHANNEL);
@@ -144,6 +148,10 @@ public record EnhancedPayloads(Type<EnhancedPayloads> type, byte[] data, boolean
         addFixed(target, NO_HUD, 0, false);
         addVariable(target, EFFECT_SYNC);
         addVariable(target, BLOCK_HUD);
+        addFixed(target, CATALOG_OFFER, 0, false);
+        addVariable(target, CATALOG, ict.minesunshineone.kaleido.enhanced.wire.GuideWire.FRAME);
+        addFixed(target, INSPECT_OFFER, 0, false);
+        addVariable(target, INSPECT, 8192);
         addTracked(target, FLATULENCE_SELF);
         addTracked(target, TRASH_CAN_SEAT);
         addTracked(target, NUMB_TRACKED);

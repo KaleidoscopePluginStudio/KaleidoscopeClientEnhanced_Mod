@@ -512,6 +512,10 @@ public final class EnhancedWire {
             return this.syntheticSnow && enabled(currentListener);
         }
 
+        public boolean hasAny() {
+            return this.enabledListener != null;
+        }
+
         public boolean enabled(Object currentListener) {
             return currentListener != null && this.enabledListener != null && this.enabledListener.get() == currentListener;
         }

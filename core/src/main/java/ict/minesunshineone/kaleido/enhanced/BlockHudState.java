@@ -52,6 +52,7 @@ public final class BlockHudState {
     private static final long JADE_GRACE_NANOS = 250_000_000L;
     private static WeakReference<Object> jadeTooltip = new WeakReference<>(null);
     private static long jadeRenderedAt;
+    private static long wthitRenderedAt;
 
     public record PreparedItem(
             ItemStack stack,
@@ -243,8 +244,10 @@ public final class BlockHudState {
         boolean wasEmpty = currentPacket == null || owner.get() != listener;
         currentPacket = packet;
         currentCard = null;
-        resetJade();
+        // A progress update changes the content, not the renderer. Jade rebuilds its tooltip
+        // on a different tick from packet delivery; keep the last confirmed draw across that gap.
         if (owner.get() != listener) {
+            resetJade();
             owner = new WeakReference<>(listener);
         }
         lastPayload = data;
@@ -301,6 +304,7 @@ public final class BlockHudState {
     private static void resetJade() {
         jadeTooltip.clear();
         jadeRenderedAt = 0L;
+        wthitRenderedAt = 0L;
     }
 
     // A provider can be called for a hidden details box. Only a render of that exact tooltip
@@ -310,7 +314,20 @@ public final class BlockHudState {
     }
 
     public static void jadeRendered(Object tooltip) {
-        jadeRenderedAt = tooltip != null && jadeTooltip.get() == tooltip ? System.nanoTime() : 0L;
+        // Unrelated/lingering tooltip callbacks must neither revoke nor renew a confirmed draw.
+        // If Jade stops drawing our content, the existing bounded grace period restores the overlay.
+        if (tooltip != null && jadeTooltip.get() == tooltip && EnhancedConfig.get().blockHudUseJade) {
+            jadeRenderedAt = System.nanoTime();
+        }
+    }
+
+    public static void wthitRendered() {
+        if (EnhancedConfig.get().blockHudUseWthit) wthitRenderedAt = System.nanoTime();
+    }
+
+    public static boolean isHandledByViewer() {
+        return isHandledByJade() || (wthitRenderedAt != 0L && EnhancedConfig.get().blockHudUseWthit
+                && System.nanoTime() - wthitRenderedAt < JADE_GRACE_NANOS);
     }
 
     public static boolean isHandledByJade() {

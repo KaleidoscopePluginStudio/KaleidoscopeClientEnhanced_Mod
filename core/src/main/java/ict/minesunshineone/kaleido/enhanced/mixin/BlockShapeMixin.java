@@ -152,7 +152,9 @@ abstract class BlockShapeMixin {
 
     @Inject(method = "isCollisionShapeFullBlock", at = @At("HEAD"), cancellable = true)
     private void kaleido$fullBlock(BlockGetter level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        VoxelShape shape = SectionShapeClient.lookup(level, pos, (BlockState) (Object) this, true);
+        BlockState state = (BlockState) (Object) this;
+        if (state.isAir()) return;
+        VoxelShape shape = SectionShapeClient.lookup(level, pos, state, true);
         if (shape != null) cir.setReturnValue(Block.isShapeFullBlock(shape));
         else if (kaleido$legacyShape(level) != null) cir.setReturnValue(false);
     }
@@ -161,6 +163,7 @@ abstract class BlockShapeMixin {
             at = @At("HEAD"), cancellable = true)
     private void kaleido$sturdy(BlockGetter level, BlockPos pos, Direction direction, net.minecraft.world.level.block.SupportType support, CallbackInfoReturnable<Boolean> cir) {
         BlockState state = (BlockState) (Object) this;
+        if (state.isAir()) return;
         if (SectionShapeClient.lookup(level, pos, state, true) != null || kaleido$legacyShape(level) != null) {
             cir.setReturnValue(support.isSupporting(state, level, pos, direction));
         }

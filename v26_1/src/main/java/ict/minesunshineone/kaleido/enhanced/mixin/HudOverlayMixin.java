@@ -30,8 +30,8 @@ abstract class HudOverlayMixin {
 
     @Inject(method = "extractCameraOverlays", at = @At("TAIL"))
     private void kaleido$cameraOverlays(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
-        TipsyClientPrediction.extractVignette(graphics, delta.getGameTimeDeltaPartialTick(false));
-        TrashCanClientEffect.extractOverlay(graphics);
+        TipsyClientPrediction.renderVignette(graphics, delta.getGameTimeDeltaPartialTick(false));
+        TrashCanClientEffect.renderOverlay(graphics);
     }
 
     @Inject(method = "extractCrosshair", at = @At("HEAD"))
@@ -51,18 +51,18 @@ abstract class HudOverlayMixin {
             graphics.pose().popMatrix();
             this.kaleido$numbCrosshairPose = false;
         }
-        BlockHudOverlay.extract(graphics);
-        ShakerUseOverlay.extract(graphics, delta);
+        BlockHudOverlay.render(graphics);
+        ShakerUseOverlay.render(graphics, delta);
     }
 
     @Inject(method = "extractEffects", at = @At("RETURN"))
     private void kaleido$extractTopRightEffects(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
         var bossEvents = ((BossEventsAccessor) this.bossOverlay).kaleido$allBossEvents();
-        CustomEffectHud.extractTopRightHud(graphics, this.minecraft, bossEvents);
+        CustomEffectHud.renderTopRightHud(graphics, this.minecraft, bossEvents);
     }
 
     @Inject(method = "extractItemHotbar", at = @At("RETURN"))
     private void kaleido$extractSkewer(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
-        SkewerHudOverlay.extract(graphics, delta);
+        SkewerHudOverlay.render(graphics, delta);
     }
 }

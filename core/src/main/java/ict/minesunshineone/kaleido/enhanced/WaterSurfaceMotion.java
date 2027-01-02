@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import java.lang.ref.WeakReference;
 
 public final class WaterSurfaceMotion {
+    private static final ThreadLocal<BlockPos.MutableBlockPos> CURSOR = ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
     private static WeakReference<ClientPacketListener> acknowledged = new WeakReference<>(null);
     private static final int[][] OFFSETS = {
             {1, 0, 1}, {1, 0, 0}, {1, -1, 0}, {1, 0, -1},
@@ -54,7 +55,7 @@ public final class WaterSurfaceMotion {
         double maxX = bb.maxX + 0.5;
         double maxY = bb.maxY + 0.5;
         double maxZ = bb.maxZ + 0.5;
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos cursor = CURSOR.get();
         double y = movement.y;
         double actorY = actor.getY();
         for (int[] offset : OFFSETS) {

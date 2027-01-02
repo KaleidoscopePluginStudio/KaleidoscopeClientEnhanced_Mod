@@ -56,7 +56,7 @@ abstract class EffectInventoryMixin {
             return;
         }
         var bossEvents = ((BossEventsAccessor) mc.gui.getBossOverlay()).kaleido$allBossEvents();
-        var extra = CustomEffectHud.activeEffects(bossEvents);
+        var extra = CustomEffectState.activeEffects(bossEvents);
         if (extra.isEmpty()) {
             return;
         }
@@ -106,7 +106,7 @@ abstract class EffectInventoryMixin {
             } else {
                 graphics.blitSprite(RenderType::guiTextured, KALEIDO_BG_SMALL, x, y, 32, 32);
             }
-            CustomEffectHud.drawEffectIcon(graphics, mc, font, effect, x + (fullSize ? 6 : 7), y + 7, 1.0f);
+            CustomEffectHud.drawEffectIcon(graphics, mc, font, effect, x + (fullSize ? 6 : 7), y + 7, -1);
             if (fullSize) {
                 graphics.drawString(font, name, x + 10 + 18, y + 6, 0xFFFFFF);
                 graphics.drawString(font, clock, x + 10 + 18, y + 6 + 10, 0x7F7F7F);

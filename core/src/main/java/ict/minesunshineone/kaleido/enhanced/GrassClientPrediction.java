@@ -8,7 +8,7 @@ public final class GrassClientPrediction {
     private GrassClientPrediction() { }
 
     public static boolean hidden(Entity actor) {
-        if (TrashCanClientEffect.isSeatedInTrashCan(actor)) {
+        if (TrashCanState.isSeatedInTrashCan(actor)) {
             return true;
         }
         return actor instanceof AbstractClientPlayer player && player.isAlive() && player.isShiftKeyDown()

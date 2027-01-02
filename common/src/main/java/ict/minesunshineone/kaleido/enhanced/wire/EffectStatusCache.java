@@ -120,6 +120,10 @@ public final class EffectStatusCache<T, E extends EffectStatusCache.Entry> {
         return List.copyOf(merged.values());
     }
 
+    public boolean isEmpty() {
+        return sources.isEmpty() && bars.isEmpty();
+    }
+
     public void clear() {
         sources.clear();
         bars.clear();

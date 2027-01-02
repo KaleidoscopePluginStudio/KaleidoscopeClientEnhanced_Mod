@@ -87,7 +87,8 @@ public final class TreasureSenseState {
     }
 
     public static boolean isTreasureMinecart(Entity entity) {
-        if (entity == null || entity.isRemoved() || !HIGHLIGHTED_ENTITIES.contains(entity.getId())) {
+        if (HIGHLIGHTED_ENTITIES.isEmpty() || entity == null || entity.isRemoved()
+                || !HIGHLIGHTED_ENTITIES.contains(entity.getId())) {
             return false;
         }
         Minecraft mc = Minecraft.getInstance();

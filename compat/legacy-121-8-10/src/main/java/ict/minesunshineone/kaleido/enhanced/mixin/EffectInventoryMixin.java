@@ -57,7 +57,7 @@ abstract class EffectInventoryMixin {
             return;
         }
         var bossEvents = ((BossEventsAccessor) this.minecraft.gui.getBossOverlay()).kaleido$allBossEvents();
-        var extra = CustomEffectHud.activeEffects(bossEvents);
+        var extra = CustomEffectState.activeEffects(bossEvents);
         if (extra.isEmpty()) {
             return;
         }

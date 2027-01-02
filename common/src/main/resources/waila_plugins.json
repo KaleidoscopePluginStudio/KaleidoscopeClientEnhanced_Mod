@@ -1,0 +1,9 @@
+{
+  "ict_kaleidoscope:inspection": {
+    "entrypoints": {
+      "client": "ict.minesunshineone.kaleido.enhanced.WthitIntegration"
+    },
+    "side": "client",
+    "required": ["kaleidoscope_client_enhanced"]
+  }
+}

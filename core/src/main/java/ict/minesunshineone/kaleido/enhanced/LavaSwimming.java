@@ -1,10 +1,13 @@
 package ict.minesunshineone.kaleido.enhanced;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.FluidState;
 
 public final class LavaSwimming {
+    private static final ThreadLocal<BlockPos.MutableBlockPos> EYE_CURSOR = ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     private LavaSwimming() { }
 
     public static boolean active(Entity entity) {
@@ -33,7 +36,8 @@ public final class LavaSwimming {
         if (eyeY == entity.getBlockY()) {
             return false;
         }
-        FluidState atEye = entity.level().getFluidState(net.minecraft.core.BlockPos.containing(entity.getX(), entity.getEyeY(), entity.getZ()));
+        BlockPos.MutableBlockPos cursor = EYE_CURSOR.get().set(feet.getX(), eyeY, feet.getZ());
+        FluidState atEye = entity.level().getFluidState(cursor);
         return atEye.is(FluidTags.LAVA);
     }
 }

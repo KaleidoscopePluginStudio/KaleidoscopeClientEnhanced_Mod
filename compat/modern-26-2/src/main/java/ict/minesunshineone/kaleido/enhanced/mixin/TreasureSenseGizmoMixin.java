@@ -1,6 +1,7 @@
 package ict.minesunshineone.kaleido.enhanced.mixin;
 
 import ict.minesunshineone.kaleido.enhanced.TreasureSenseClientEffect;
+import ict.minesunshineone.kaleido.enhanced.TreasureSenseState;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.gizmos.Gizmos;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +16,7 @@ abstract class TreasureSenseGizmoMixin {
 
     @Inject(method = "finalizeGizmoCollection", at = @At("HEAD"))
     private void kaleido$emitTreasureSenseBoxes(CallbackInfo ci) {
-        if (!TreasureSenseClientEffect.hasBlocks()) {
+        if (!TreasureSenseState.hasBlocks()) {
             return;
         }
         try (var ignored = this.collectPerFrameRenderThreadGizmos()) {

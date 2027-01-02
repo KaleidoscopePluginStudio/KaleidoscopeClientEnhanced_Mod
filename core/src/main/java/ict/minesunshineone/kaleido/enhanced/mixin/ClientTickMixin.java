@@ -1,16 +1,17 @@
 package ict.minesunshineone.kaleido.enhanced.mixin;
 
 import ict.minesunshineone.kaleido.enhanced.BlockHudState;
-import ict.minesunshineone.kaleido.enhanced.CustomEffectHud;
+import ict.minesunshineone.kaleido.enhanced.CustomEffectState;
 import ict.minesunshineone.kaleido.enhanced.EnhancedConfig;
 import ict.minesunshineone.kaleido.enhanced.EnhancedHandshake;
+import ict.minesunshineone.kaleido.enhanced.HotFoodGuiBadge;
 import ict.minesunshineone.kaleido.enhanced.HotFoodGuiBadgeCache;
 import ict.minesunshineone.kaleido.enhanced.HudTextures;
 import ict.minesunshineone.kaleido.enhanced.OhhYeYeClientEffect;
 import ict.minesunshineone.kaleido.enhanced.SectionShapeClient;
-import ict.minesunshineone.kaleido.enhanced.ShakerUseOverlay;
+import ict.minesunshineone.kaleido.enhanced.ShakerUseState;
 import ict.minesunshineone.kaleido.enhanced.SkewerHudState;
-import ict.minesunshineone.kaleido.enhanced.TipsyClientPrediction;
+import ict.minesunshineone.kaleido.enhanced.TipsyState;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,6 +28,7 @@ abstract class ClientTickMixin {
         SkewerHudState.invalidateResources();
         OhhYeYeClientEffect.clear();
         HotFoodGuiBadgeCache.clear();
+        HotFoodGuiBadge.invalidateResources();
         EnhancedConfig.reloadIfLoaded();
     }
 
@@ -34,9 +36,9 @@ abstract class ClientTickMixin {
     private void kaleido$clientTick(CallbackInfo ci) {
         EnhancedHandshake.tick();
         SectionShapeClient.tick();
-        CustomEffectHud.tick();
-        TipsyClientPrediction.tick();
-        ShakerUseOverlay.tick();
+        CustomEffectState.tick();
+        TipsyState.tick();
+        ShakerUseState.tick();
         OhhYeYeClientEffect.tick();
     }
 }

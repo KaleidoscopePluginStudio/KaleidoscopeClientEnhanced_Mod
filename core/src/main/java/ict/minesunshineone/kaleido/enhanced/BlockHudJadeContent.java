@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Converts a server-driven block HUD card into Jade tooltip rows.
@@ -17,6 +17,8 @@ import java.util.Set;
  * Rows that duplicate text already present in the tooltip (from Jade or our own card fields) are folded away.
  */
 public final class BlockHudJadeContent {
+    private static final Pattern LINE_SPLIT = Pattern.compile("\\r?\\n");
+    private static final Pattern DOT_SPLIT = Pattern.compile("\\.\\s+");
     public record Row(Component text, List<ItemStack> icons) {
         public Row {
             icons = List.copyOf(icons);
@@ -175,10 +177,10 @@ public final class BlockHudJadeContent {
         if (tooltipText == null || tooltipText.isEmpty()) {
             return;
         }
-        for (String line : tooltipText.split("\\r?\\n")) {
+        for (String line : LINE_SPLIT.split(tooltipText)) {
             addNormalized(seen, line);
             // Jade narration separates elements on one line with ". "; keep each element as a candidate too.
-            for (String part : line.split("\\.\\s+")) {
+            for (String part : DOT_SPLIT.split(line)) {
                 addNormalized(seen, part);
             }
         }
@@ -195,15 +197,22 @@ public final class BlockHudJadeContent {
         if (text == null || text.isEmpty()) {
             return "";
         }
-        String normalized = text.toLowerCase(Locale.ROOT)
-                .replace('：', ':')
-                .replace('。', '.')
-                .replaceAll("\\s+", "");
-        int end = normalized.length();
-        while (end > 0 && normalized.charAt(end - 1) == '.') {
+        int len = text.length();
+        StringBuilder sb = new StringBuilder(len);
+        for (int i = 0; i < len; i++) {
+            char c = text.charAt(i);
+            if (Character.isWhitespace(c)) continue;
+            if (c == '：') c = ':';
+            else if (c == '。') c = '.';
+            else if (c >= 'A' && c <= 'Z') c = (char) (c + 32);
+            else if (c > 0x7F) c = Character.toLowerCase(c);
+            sb.append(c);
+        }
+        int end = sb.length();
+        while (end > 0 && sb.charAt(end - 1) == '.') {
             end--;
         }
-        return normalized.substring(0, end);
+        return end == sb.length() ? sb.toString() : sb.substring(0, end);
     }
 
     private static void appendItemText(MutableComponent target, BlockHudState.PreparedItem item) {

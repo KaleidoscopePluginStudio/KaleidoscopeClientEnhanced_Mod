@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Camera;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -18,27 +17,15 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
+import java.util.List;
+
 /** Treasure Sense X-ray renderer for MC 1.21.1 (try/finally GL state restoration). */
 public final class TreasureSenseClientEffect {
-    public static final int GOLD_ARGB = TreasureSenseState.GOLD_ARGB;
-    public static final int GOLD_RGB = TreasureSenseState.GOLD_RGB;
-
     private TreasureSenseClientEffect() { }
 
-    public static void receive(ClientPacketListener listener, byte[] data) {
-        TreasureSenseState.receive(listener, data);
-    }
-
-    public static void clear(ClientPacketListener listener) {
-        TreasureSenseState.clear(listener);
-    }
-
-    public static boolean hasBlocks() {
-        return TreasureSenseState.hasBlocks();
-    }
-
     public static void renderWireframes(PoseStack poseStack, Camera camera) {
-        if (!TreasureSenseState.hasBlocks()) {
+        List<BlockPos> blocks = TreasureSenseState.blocks();
+        if (blocks.isEmpty()) {
             return;
         }
         Vec3 cam = camera.getPosition();
@@ -55,7 +42,7 @@ public final class TreasureSenseClientEffect {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
 
             BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.DEBUG_LINES, DefaultVertexFormat.POSITION_COLOR);
-            for (BlockPos pos : TreasureSenseState.blocks()) {
+            for (BlockPos pos : blocks) {
                 addBoxEdges(builder, matrix, pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0f, pos.getY() + 1.0f, pos.getZ() + 1.0f);
             }
             MeshData mesh = builder.build();

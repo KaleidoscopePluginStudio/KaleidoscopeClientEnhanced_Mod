@@ -15,10 +15,13 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Function;
 
 /** Shared client-thread state for the inventory, top-right HUD and legacy BossBars. */
 public final class CustomEffectState {
     private static final int MAX_CACHED_ORDINARY_BARS = 128;
+    private static final Function<LerpingBossEvent, Component> MARKED_TITLE = CustomEffectState::markedTitle;
+    private static final Function<Component, List<SyncedEffect>> DECODE_FALLBACK = CustomEffectState::decodeFallbackBossBar;
     private static WeakReference<ClientPacketListener> owner;
     private static final EffectStatusCache<Component, SyncedEffect> CACHE = new EffectStatusCache<>();
     private static EffectRows rows = EffectRows.EMPTY;
@@ -124,8 +127,16 @@ public final class CustomEffectState {
     }
 
     public static Collection<LerpingBossEvent> filterOrdinaryBossBars(Collection<LerpingBossEvent> events) {
+        if (events == null || events.isEmpty()) {
+            if (!CACHE.isEmpty()) {
+                bind(Minecraft.getInstance().getConnection());
+                CACHE.active(events, MARKED_TITLE, DECODE_FALLBACK);
+            }
+            ordinaryBars = List.of();
+            return events;
+        }
         bind(Minecraft.getInstance().getConnection());
-        CACHE.active(events, CustomEffectState::markedTitle, CustomEffectState::decodeFallbackBossBar);
+        CACHE.active(events, MARKED_TITLE, DECODE_FALLBACK);
         int count = 0, marked = 0;
         boolean unchanged = true;
         for (LerpingBossEvent event : events) {
@@ -159,9 +170,11 @@ public final class CustomEffectState {
     }
 
     public static EffectRows activeRows(Collection<LerpingBossEvent> bossEvents) {
+        if ((bossEvents == null || bossEvents.isEmpty()) && CACHE.isEmpty()) {
+            return EffectRows.EMPTY;
+        }
         bind(Minecraft.getInstance().getConnection());
-        List<SyncedEffect> all = CACHE.active(bossEvents, CustomEffectState::markedTitle,
-                CustomEffectState::decodeFallbackBossBar);
+        List<SyncedEffect> all = CACHE.active(bossEvents, MARKED_TITLE, DECODE_FALLBACK);
         if (rows.all() == all) return rows;
         if (all.isEmpty()) {
             rows = EffectRows.EMPTY;

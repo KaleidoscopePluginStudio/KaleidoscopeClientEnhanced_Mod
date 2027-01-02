@@ -1,22 +1,15 @@
 package ict.minesunshineone.kaleido.enhanced.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import ict.minesunshineone.kaleido.enhanced.DreamClientPrediction;
 import ict.minesunshineone.kaleido.enhanced.InvertedGravity;
+import ict.minesunshineone.kaleido.enhanced.LivingEntityHooks;
 import ict.minesunshineone.kaleido.enhanced.OilClientPrediction;
-import ict.minesunshineone.kaleido.enhanced.SkewerClockMarker;
 import ict.minesunshineone.kaleido.enhanced.SkewerClockState;
 import ict.minesunshineone.kaleido.enhanced.TropicalClientPrediction;
-import ict.minesunshineone.kaleido.enhanced.wire.AlternateSkewerClock;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -32,9 +25,7 @@ abstract class LivingEntityEnhancedMixin implements SkewerClockState {
     @Shadow protected ItemStack useItem;
     @Shadow protected int useItemRemaining;
 
-    @Unique private AlternateSkewerClock kaleido$clock;
-    @Unique private CustomData kaleido$checkedData;
-    @Unique private String kaleido$marker;
+    @Unique private final LivingEntityHooks.SkewerClockTracker kaleido$skewer = new LivingEntityHooks.SkewerClockTracker();
 
     @ModifyExpressionValue(method = "aiStep", allow = 1, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;isAffectedByFluids()Z"))
@@ -45,46 +36,28 @@ abstract class LivingEntityEnhancedMixin implements SkewerClockState {
     @Inject(method = "getBlockSpeedFactor", at = @At("HEAD"), cancellable = true)
     private void kaleido$tropicalFactor(CallbackInfoReturnable<Float> cir) {
         Float value = TropicalClientPrediction.factor((LivingEntity) (Object) this);
-        if (value != null) {
-            cir.setReturnValue(value);
-        }
+        if (value != null) cir.setReturnValue(value);
     }
 
     @ModifyExpressionValue(method = {"travel", "travelInFluid"}, at = @At(value = "INVOKE", ordinal = 0,
             target = "Lnet/minecraft/world/entity/LivingEntity;isInWater()Z"))
     private boolean kaleido$fluidTravel(boolean original) {
-        return original || ((Object) this instanceof Player actor
-                && (OilClientPrediction.travel(actor)
-                || DreamClientPrediction.fluid(actor, actor.level().getFluidState(actor.blockPosition()))));
+        return original || LivingEntityHooks.fluidTravel(this);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void kaleido$reverseAir(CallbackInfo ci) {
-        if ((Object) this instanceof Player player && InvertedGravity.active(player)
-                && !player.getAbilities().flying && !player.isInWater() && !player.isInLava()
-                && !player.hasEffect(MobEffects.LEVITATION)) {
-            double boost = player.hasEffect(MobEffects.SLOW_FALLING) ? 0.09 : 0.16;
-            player.setDeltaMovement(player.getDeltaMovement().add(0.0, boost, 0.0));
-        }
+        LivingEntityHooks.reverseAir(this);
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void kaleido$ceilingGround(CallbackInfo ci) {
-        if ((Object) this instanceof Player player && InvertedGravity.active(player)) {
-            player.setOnGround(!player.level().noCollision(player.getBoundingBox().move(0.0, 0.1, 0.0)));
-        }
+        LivingEntityHooks.ceilingGround(this);
     }
 
     @Inject(method = "travel", at = @At("TAIL"))
     private void kaleido$reverseLevitation(Vec3 input, CallbackInfo ci) {
-        if ((Object) this instanceof Player player && InvertedGravity.active(player)
-                && !player.getAbilities().flying && !player.isInWater() && !player.isInLava()) {
-            MobEffectInstance levitation = player.getEffect(MobEffects.LEVITATION);
-            if (levitation != null) {
-                Vec3 motion = player.getDeltaMovement();
-                player.setDeltaMovement(motion.x, -0.05 * (levitation.getAmplifier() + 1), motion.z);
-            }
-        }
+        LivingEntityHooks.reverseLevitation(this);
     }
 
     @ModifyArg(method = "jumpFromGround", index = 1, at = @At(value = "INVOKE",
@@ -95,52 +68,27 @@ abstract class LivingEntityEnhancedMixin implements SkewerClockState {
 
     @Inject(method = "calculateFallDamage", at = @At("HEAD"), cancellable = true)
     private void kaleido$ignoreReverseFall(double distance, float multiplier, CallbackInfoReturnable<Integer> cir) {
-        if (InvertedGravity.active((LivingEntity) (Object) this)) {
-            cir.setReturnValue(0);
-        }
+        if (InvertedGravity.active((LivingEntity) (Object) this)) cir.setReturnValue(0);
     }
 
     @Inject(method = "updatingUsingItem", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/entity/LivingEntity;updateUsingItem(Lnet/minecraft/world/item/ItemStack;)V"))
     private void kaleido$matchSkewerDuration(CallbackInfo ci) {
-        var local = Minecraft.getInstance().player;
-        if (local != (Object) this) {
-            return;
-        }
-        var data = this.useItem.get(DataComponents.CUSTOM_DATA);
-        if (data != this.kaleido$checkedData) {
-            this.kaleido$checkedData = data;
-            this.kaleido$marker = SkewerClockMarker.alternate(data);
-        }
-        if (this.kaleido$clock == null) {
-            if (this.kaleido$marker == null) {
-                return;
-            }
-            this.kaleido$clock = new AlternateSkewerClock();
-        }
-        if (this.kaleido$marker == null && !this.kaleido$clock.adjusted()) {
-            return;
-        }
-        int vanilla = this.useItem.getItem().getUseDuration(this.useItem, local);
-        this.useItemRemaining = this.kaleido$clock.reconcile(this.kaleido$marker, vanilla, this.useItemRemaining);
+        this.useItemRemaining = this.kaleido$skewer.reconcile(this, this.useItem, this.useItemRemaining);
     }
 
     @Inject(method = "stopUsingItem", at = @At("RETURN"))
     private void kaleido$endSkewerClock(CallbackInfo ci) {
-        if (this.kaleido$clock != null) {
-            this.kaleido$clock.stopped();
-        }
+        this.kaleido$skewer.stopped();
     }
 
     @Inject(method = "onSyncedDataUpdated(Lnet/minecraft/network/syncher/EntityDataAccessor;)V", at = @At("RETURN"))
     private void kaleido$serverEndedSkewer(EntityDataAccessor<?> accessor, CallbackInfo ci) {
-        if (this.kaleido$clock != null && this.useItem.isEmpty()) {
-            this.kaleido$clock.stopped();
-        }
+        this.kaleido$skewer.onSyncedData(this.useItem);
     }
 
     @Override
     public boolean kaleido$alternateSkewerClock(ItemStack stack) {
-        return this.kaleido$clock != null && this.kaleido$clock.adjusted() && this.useItem == stack;
+        return this.kaleido$skewer.isAlternate(this.useItem, stack);
     }
 }

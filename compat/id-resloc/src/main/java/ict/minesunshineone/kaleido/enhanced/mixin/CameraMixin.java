@@ -1,8 +1,8 @@
 package ict.minesunshineone.kaleido.enhanced.mixin;
 
 import ict.minesunshineone.kaleido.enhanced.InvertedGravity;
-import ict.minesunshineone.kaleido.enhanced.TipsyClientPrediction;
-import ict.minesunshineone.kaleido.enhanced.TrashCanClientEffect;
+import ict.minesunshineone.kaleido.enhanced.TipsyState;
+import ict.minesunshineone.kaleido.enhanced.TrashCanState;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -33,7 +33,7 @@ abstract class CameraMixin {
     @Inject(method = "setup", at = @At("RETURN"))
     private void kaleido$cameraEffects(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
                                        float partialTick, CallbackInfo ci) {
-        if (TrashCanClientEffect.isLocalFirstPersonSeated()) {
+        if (TrashCanState.isLocalFirstPersonSeated()) {
             this.setRotation(this.yRot, 0.0f);
         }
 
@@ -42,7 +42,7 @@ abstract class CameraMixin {
             this.setPosition(InvertedGravity.offsetEye(target, this.getPosition()));
         }
 
-        float degrees = TipsyClientPrediction.roll(partialTick) + InvertedGravity.cameraRoll();
+        float degrees = TipsyState.roll(partialTick) + InvertedGravity.cameraRoll();
         if (degrees == 0.0f) {
             return;
         }

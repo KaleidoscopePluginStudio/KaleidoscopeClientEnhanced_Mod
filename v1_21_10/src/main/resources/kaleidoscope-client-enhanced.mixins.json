@@ -6,6 +6,7 @@
   "refmap": "kaleidoscope-client-enhanced.refmap.json",
   "client": [
     "CustomDataAccessor",
+    "CreativeGuideMixin",
     "PayloadCodecMixin",
     "ClientPacketListenerMixin",
     "TagNetworkPayloadAccessor",

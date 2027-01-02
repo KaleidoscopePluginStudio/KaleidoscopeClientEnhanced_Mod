@@ -82,6 +82,19 @@
 - **酒馆微醺（Tipsy）视觉体验**：还原上游微醺镜头摇晃倾斜（可调倍率）与可开关的暖色微醺暗角（可调强度）。
 - **全系列上游客户端特效整合**：涵盖移动物理预测（冻原/热带行者、岩浆潜泳去雾、多段跳、逆重力、幽灵、船长碰撞、梦境漂浮、航海大师、胀气、草丛潜行）及视觉交互（烫手食物角标、厨师外观、摇酒器/榨油机/交替烤串动画与音效、麻痹准星、寻宝透视、敌意探测、玻璃酒具与画作形状连接）。
 
+## 物品、配方和注视提示
+
+- **JEI 或 REI**：另装与你的 Fabric / Minecraft 匹配的查看器及其正常依赖。打开物品栏后，用查看器的“配方 / 用途”键（通常为 R / U）查服务器工作站。工作站图标、备选食材、顺序、容器、液体量和概率产物来自服务端。此集成只展示配方，不负责自动投料或绕过解锁条件。
+- **创造物品栏**：在原版搜索页点击右侧 `»` 切换来源；可输入 `@来源名`、`@命名空间 关键词`、完整物品 ID 或本地化名称。切回“全部”或清空搜索恢复原版结果，`#标签` 保持原版行为。
+- **Jade 或 WTHIT**：可选。显示服务端确认的目标名称、图标、来源、工具和业务状态。查看器隐藏时会回退独立卡片；第三方框架自行绘制的普通提示不会被全局关闭。不要同时安装两个互相冲突的查看器。
+- **配套服务端**：旧版服务端可继续使用已有 HUD，但没有新的目录。服务器需要授予相应的配方浏览权限。该模组不包含查看器、Fabric API 或其他客户端桥接模组；未安装查看器仍可使用独立卡片和创造分类。各游戏版本可用的第三方查看器以对应作者发布的 Fabric 版本为准。
+
+### 已有 CE Bridge 的服务器
+
+不用修改 Bridge 配置。仅检测到 `cebridge` 模组不代表目录已启用。它实际发布目录后，只有标识相同的物品和 **类型、ID、产物均匹配** 的 CE 原生配方让给它展示。服务器工作站继续由本模组提供。第三方目录清空后自动恢复，不修改对方的物品注册表、权限、网络频道或 HUD 开关。若对方版本没有兼容的公开目录接口，将回退本模组的目录。
+
+第三方查看器版本限制独立于本模组支持的 MC 版本；没有对应 Fabric 发行版时，安装本模组不会额外提供该查看器。发布校验除了验证原版引用，还会运行 `python .github/scripts/viewer_bytecode.py`，核对构建时锁定的可选 API 和 JEI 注入点。
+
 ## 服务端能力协商
 
 移动、外观、形状、动画及高亮使用 `ict_kaleidoscope:cap/<能力>/v1`，也允许服务端在登录后先发送 `ict_kaleidoscope:capabilities/v1`。每个提供方单独发送 ASCII `能力=通道路径` 表（一行一项，最多 4096 字节），映射仅在当前连接有效。仅接受客户端已实现的能力及同命名空间的路径。常规 HUD 和握手不需要这张表。
@@ -114,6 +127,9 @@
   "inventoryEffectPanelEnabled": true,
   "blockHudEnabled": true,
   "blockHudUseJade": true,
+  "blockHudUseWthit": true,
+  "catalogEnabled": true,
+  "creativeCatalogEnabled": true,
   "blockHudBottomCounter": true,
   "blockHudOffsetX": 0,
   "blockHudOffsetY": 0,
@@ -131,7 +147,10 @@
 | `vanillaTopRightEffectHud` | `true` | 是否启用右上角原版风格 24×24 状态效果 HUD |
 | `inventoryEffectPanelEnabled` | `true` | 是否在物品栏状态效果面板中合并展示自定义效果（方便与第三方状态栏模组兼容） |
 | `blockHudEnabled` | `true` | 是否启用注视方块 HUD 信息卡片 |
-| `blockHudUseJade` | `true` | 安装 Jade 时优先把方块 HUD 内容并入 Jade 提示（方块与家具 `interaction` 实体）；Jade 未显示该目标时自动回退本模组悬浮卡片。设为 `false` 始终使用悬浮卡片 |
+| `blockHudUseJade` | `true` | 安装 Jade 时优先把方块 HUD 内容并入 Jade 提示（方块与家具 `interaction` 实体）；Jade 未显示该目标时自动回退本模组悬浮卡片。若关闭也可由 WTHIT 接管 |
+| `blockHudUseWthit` | `true` | 允许把已确认目标的信息并入 WTHIT。双查看器环境优先 Jade，两个开关都关闭时仅由本模组绘制业务卡片 |
+| `catalogEnabled` | `true` | 接收当前服务器为此玩家授权的物品和配方。改动后重新连接服务器，不影响方块 HUD |
+| `creativeCatalogEnabled` | `true` | 创造模式物品栏的搜索结果及分类按钮。关闭后不影响 JEI / REI |
 | `blockHudBottomCounter` | `true` | 是否显示方块 HUD 底部计数栏（Jade 模式下作为最后一行文本） |
 | `blockHudOffsetX` | `0` | 方块 HUD 水平像素偏移（范围 `-400`–`400`，方便与 Jade / WTHIT / AppleSkin 避让） |
 | `blockHudOffsetY` | `0` | 方块 HUD 垂直像素偏移（范围 `-300`–`300`） |

@@ -56,14 +56,6 @@ public final class HudTextures {
         return present(mc, of(namespace, path));
     }
 
-    public static ResourceLocation effect(Minecraft mc, ResourceLocation id) {
-        return effect(mc, id.getNamespace(), id.getPath());
-    }
-
-    public static ResourceLocation effect(Minecraft mc, String namespace, String path) {
-        return effect(mc, namespace + ":" + path, namespace, path);
-    }
-
     public static ResourceLocation effect(Minecraft mc, String key, String namespace, String path) {
         use(mc);
         return EFFECTS.get(key, ignored -> findEffect(namespace, path));

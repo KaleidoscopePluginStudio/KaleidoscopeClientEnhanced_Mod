@@ -27,7 +27,9 @@ public final class EnhancedHandshake {
         if (data == null || data.length != 0 || Minecraft.getInstance().getConnection() != listener) {
             return;
         }
-        BlockHudOverlay.clear(null);
+        ClientGuide.clear(null);
+        InspectionState.clear(null);
+        BlockHudState.clear(null);
         supportsOptions = pendingOptions.get() == listener;
         pendingOptions.clear();
         acknowledged = new WeakReference<>(listener);
@@ -50,9 +52,11 @@ public final class EnhancedHandshake {
             clear(listener);
             return;
         }
+        ClientGuide.tick(listener);
         boolean enabled = EnhancedConfig.get().blockHudEnabled;
         if (blockHud != enabled) {
-            BlockHudOverlay.clear(listener);
+            InspectionState.clear(listener);
+            BlockHudState.clear(listener);
             if (supportsOptions) {
                 acknowledge(listener, enabled);
             } else {
@@ -60,7 +64,7 @@ public final class EnhancedHandshake {
             }
         }
         if (supportsOptions) {
-            BlockHudOverlay.expire(listener);
+            BlockHudState.expire(listener);
         }
     }
 
@@ -73,8 +77,10 @@ public final class EnhancedHandshake {
             pendingOptions.clear();
         }
         if (acknowledged.get() == listener) {
-            BlockHudOverlay.clear(listener);
+            BlockHudState.clear(listener);
+            ClientGuide.clear(listener);
             acknowledged.clear();
+            InspectionState.clear(listener);
             supportsOptions = false;
         }
     }

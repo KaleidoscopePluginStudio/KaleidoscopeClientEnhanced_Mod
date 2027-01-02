@@ -32,6 +32,9 @@ public final class EnhancedConfigData {
     public boolean inventoryEffectPanelEnabled = true;
     public boolean blockHudEnabled = true;
     public boolean blockHudUseJade = true;
+    public boolean blockHudUseWthit = true;
+    public boolean catalogEnabled = true;
+    public boolean creativeCatalogEnabled = true;
     public boolean blockHudBottomCounter = true;
     public int blockHudOffsetX = 0;
     public int blockHudOffsetY = 0;
@@ -78,6 +81,9 @@ public final class EnhancedConfigData {
         sb.append("  \"inventoryEffectPanelEnabled\": ").append(this.inventoryEffectPanelEnabled).append(",\n");
         sb.append("  \"blockHudEnabled\": ").append(this.blockHudEnabled).append(",\n");
         sb.append("  \"blockHudUseJade\": ").append(this.blockHudUseJade).append(",\n");
+        sb.append("  \"blockHudUseWthit\": ").append(this.blockHudUseWthit).append(",\n");
+        sb.append("  \"catalogEnabled\": ").append(this.catalogEnabled).append(",\n");
+        sb.append("  \"creativeCatalogEnabled\": ").append(this.creativeCatalogEnabled).append(",\n");
         sb.append("  \"blockHudBottomCounter\": ").append(this.blockHudBottomCounter).append(",\n");
         sb.append("  \"blockHudOffsetX\": ").append(offsetX()).append(",\n");
         sb.append("  \"blockHudOffsetY\": ").append(offsetY()).append(",\n");
@@ -121,6 +127,9 @@ public final class EnhancedConfigData {
         config.inventoryEffectPanelEnabled = parseBool(values, "inventoryEffectPanelEnabled", config.inventoryEffectPanelEnabled);
         config.blockHudEnabled = parseBool(values, "blockHudEnabled", config.blockHudEnabled);
         config.blockHudUseJade = parseBool(values, "blockHudUseJade", config.blockHudUseJade);
+        config.blockHudUseWthit = parseBool(values, "blockHudUseWthit", config.blockHudUseWthit);
+        config.catalogEnabled = parseBool(values, "catalogEnabled", config.catalogEnabled);
+        config.creativeCatalogEnabled = parseBool(values, "creativeCatalogEnabled", config.creativeCatalogEnabled);
         config.blockHudBottomCounter = parseBool(values, "blockHudBottomCounter", config.blockHudBottomCounter);
         config.blockHudOffsetX = parseInt(values, "blockHudOffsetX", config.blockHudOffsetX);
         config.blockHudOffsetY = parseInt(values, "blockHudOffsetY", config.blockHudOffsetY);

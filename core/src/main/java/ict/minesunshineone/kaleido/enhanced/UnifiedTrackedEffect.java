@@ -110,6 +110,10 @@ public enum UnifiedTrackedEffect {
         }
     }
 
+    public boolean hasAny() {
+        return this.ownCarrier != null || !this.remote.isEmpty();
+    }
+
     public boolean active(Entity actor) {
         return active(actor, false);
     }

@@ -18,7 +18,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -27,14 +26,16 @@ import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.function.Supplier;
 
 /** Treasure Sense X-ray renderer for MC 1.21.10 (lazy RenderPipeline + try/finally cleanup). */
 public final class TreasureSenseClientEffect {
-    public static final int GOLD_ARGB = TreasureSenseState.GOLD_ARGB;
-    public static final int GOLD_RGB = TreasureSenseState.GOLD_RGB;
-
+    private static final Vector4f WHITE = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
+    private static final Vector3f ZERO = new Vector3f();
+    private static final Supplier<String> PASS_LABEL = () -> "kaleido_treasure_sense_lines";
     private static RenderPipeline xrayPipeline;
 
     private TreasureSenseClientEffect() { }
@@ -59,20 +60,9 @@ public final class TreasureSenseClientEffect {
         return xrayPipeline;
     }
 
-    public static void receive(ClientPacketListener listener, byte[] data) {
-        TreasureSenseState.receive(listener, data);
-    }
-
-    public static void clear(ClientPacketListener listener) {
-        TreasureSenseState.clear(listener);
-    }
-
-    public static boolean hasBlocks() {
-        return TreasureSenseState.hasBlocks();
-    }
-
     public static void renderWireframes(PoseStack poseStack, double camX, double camY, double camZ) {
-        if (!TreasureSenseState.hasBlocks()) {
+        List<BlockPos> blocks = TreasureSenseState.blocks();
+        if (blocks.isEmpty()) {
             return;
         }
         BufferBuilder builder;
@@ -81,7 +71,7 @@ public final class TreasureSenseClientEffect {
             poseStack.translate(-camX, -camY, -camZ);
             builder = Tesselator.getInstance().begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
             PoseStack.Pose pose = poseStack.last();
-            for (BlockPos pos : TreasureSenseState.blocks()) {
+            for (BlockPos pos : blocks) {
                 ShapeRenderer.renderLineBox(pose, builder,
                         pos.getX(), pos.getY(), pos.getZ(),
                         pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0,
@@ -99,8 +89,8 @@ public final class TreasureSenseClientEffect {
         try (mesh) {
             GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(
                     RenderSystem.getModelViewMatrix(),
-                    new Vector4f(1.0F, 1.0F, 1.0F, 1.0F),
-                    new Vector3f(),
+                    WHITE,
+                    ZERO,
                     RenderSystem.getTextureMatrix(),
                     2.0F
             );
@@ -122,7 +112,7 @@ public final class TreasureSenseClientEffect {
                     ? (RenderSystem.outputDepthTextureOverride != null
                     ? RenderSystem.outputDepthTextureOverride : target.getDepthTextureView()) : null;
             try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "kaleido_treasure_sense_lines", colorView, OptionalInt.empty(), depthView, OptionalDouble.empty())) {
+                    PASS_LABEL, colorView, OptionalInt.empty(), depthView, OptionalDouble.empty())) {
                 pass.setPipeline(pipe);
                 ScissorState scissor = RenderSystem.getScissorStateForRenderTypeDraws();
                 if (scissor.enabled()) {

@@ -1,8 +1,8 @@
 package ict.minesunshineone.kaleido.enhanced.mixin;
 
 import ict.minesunshineone.kaleido.enhanced.InvertedGravity;
-import ict.minesunshineone.kaleido.enhanced.TipsyClientPrediction;
-import ict.minesunshineone.kaleido.enhanced.TrashCanClientEffect;
+import ict.minesunshineone.kaleido.enhanced.TipsyState;
+import ict.minesunshineone.kaleido.enhanced.TrashCanState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +35,7 @@ abstract class CameraMixin {
     @Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
     private void kaleido$cameraEffects(DeltaTracker time, CallbackInfo ci) {
         // 1) Cookery Trash Can seat: lock pitch to 0 in first-person
-        if (TrashCanClientEffect.isLocalFirstPersonSeated()) {
+        if (TrashCanState.isLocalFirstPersonSeated()) {
             this.setRotation(this.yRot, 0.0f);
         }
 
@@ -46,7 +46,7 @@ abstract class CameraMixin {
         }
 
         // 3) Combined camera Z-roll: Tavern Tipsy + Reverse Gravity
-        float degrees = TipsyClientPrediction.roll(this.getCameraEntityPartialTicks(time))
+        float degrees = TipsyState.roll(this.getCameraEntityPartialTicks(time))
                 + InvertedGravity.cameraRoll();
         if (degrees == 0.0f) {
             return;

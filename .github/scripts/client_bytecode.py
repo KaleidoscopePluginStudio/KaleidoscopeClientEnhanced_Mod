@@ -241,6 +241,10 @@ def audit(mod: Path, version: str, jar: Path, tiny: bytes | None):
         client = Client(vanilla, tiny)
         cfg = json.loads(z.read('kaleidoscope-client-enhanced.mixins.json'))
         mixins = {(cfg['package'] + '.' + s).replace('.', '/') for s in cfg['client']}
+        optional = json.loads(z.read('kaleidoscope-viewers.mixins.json'))
+        viewer_mixins = {(optional['package'] + '.' + s).replace('.', '/') for s in optional['client']}
+        if optional['required'] or viewer_mixins != {'ict/minesunshineone/kaleido/enhanced/mixin/viewer/' + s for s in ('JeiIdentityMixin', 'BridgeCatalogMixin')}:
+            raise ValueError('unexpected viewer mixin declarations')
         mappings = json.loads(z.read(cfg['refmap']))['mappings'] if tiny else None
         references, classes = set(), set()
         static_uses = {}
@@ -263,7 +267,29 @@ def audit(mod: Path, version: str, jar: Path, tiny: bytes | None):
                     if index is not None:
                         ref = cls.reference(index)
                         static_uses.setdefault(ref, set()).add(op in (178, 179, 184))
-            if 'Lorg/spongepowered/asm/mixin/Mixin;' in cls.annotations and cls.name not in mixins:
+            if cls.name in viewer_mixins:
+                # Optional mods are absent from the vanilla target jar. Check their exact injection
+                # contract separately; their Minecraft references still pass the same checks below.
+                target = cls.annotations.get('Lorg/spongepowered/asm/mixin/Mixin;', {})
+                hooks = [m.annotations['Lorg/spongepowered/asm/mixin/injection/Inject;'] for m in cls.members
+                         if 'Lorg/spongepowered/asm/mixin/injection/Inject;' in m.annotations]
+                subtype = 'getSubtypeData(Lmezz/jei/api/ingredients/IIngredientTypeWithSubtypes;'
+                suffix = 'Lmezz/jei/api/ingredients/subtypes/UidContext;)Ljava/lang/Object;'
+                expected = {subtype + 'Ljava/lang/Object;' + suffix,
+                            subtype + 'Lmezz/jei/api/ingredients/ITypedIngredient;' + suffix, 'hasSubtypes'}
+                owner = 'mezz.jei.library.ingredients.subtypes.SubtypeManager'
+                if cls.name.endswith('/BridgeCatalogMixin'):
+                    owner = 'cc.cebridge.client.ViewerHooks'
+                    expected = {'changed()V'}
+                    if len(hooks) != 2 or {at['value'] for h in hooks for _, at in h['at']} != {'HEAD', 'RETURN'}:
+                        errors.append(f'incomplete catalog handoff {cls.name}')
+                elif len(hooks) != len(expected):
+                    errors.append(f'incomplete subtype integration {cls.name}')
+                if ('Lorg/spongepowered/asm/mixin/Pseudo;' not in cls.annotations or target.get('remap') != 0
+                        or target.get('targets') != [owner] or {m for h in hooks for m in h['method']} != expected):
+                    errors.append(f'invalid optional integration {cls.name}')
+                counts['viewer_mixins'] += 1
+            elif 'Lorg/spongepowered/asm/mixin/Mixin;' in cls.annotations and cls.name not in mixins:
                 errors.append(f'undeclared Mixin {cls.name}')
             if cls.name in mixins:
                 try:
@@ -291,7 +317,7 @@ def audit(mod: Path, version: str, jar: Path, tiny: bytes | None):
                     client.require(owner)
                 except ValueError as exc:
                     errors.append(str(exc))
-        if counts['mixins'] != len(cfg['client']) or not all(counts[k] for k in ('references', 'members', 'injectors', 'at')):
+        if counts['viewer_mixins'] != len(viewer_mixins) or counts['mixins'] != len(cfg['client']) or not all(counts[k] for k in ('references', 'members', 'injectors', 'at')):
             errors.append(f'incomplete coverage: {dict(counts)}')
     if errors:
         raise ValueError(f'{len(errors)} bytecode error(s):\n  ' + '\n  '.join(errors[:20]))

@@ -30,13 +30,41 @@ public final class SkewerHudState {
 
     private static Display display;
     private static int[] cachedAtlasDims;
+    private static final Frame REUSABLE_FRAME = new Frame();
 
     private record Glyph(char ch, Style style) { }
     public record Layer(int index, int argb) { }
     public record Display(WeakReference<LocalPlayer> owner, WeakReference<ClientPacketListener> connection,
                           CustomData stamp, String token, int tick, List<Layer> layers) { }
-    public record Frame(int fill, int x, int y, int iconX, int iconY, boolean ready,
-                        int atlasWidth, int atlasHeight, List<Layer> layers) { }
+    public static final class Frame {
+        private int fill, x, y, iconX, iconY, atlasWidth, atlasHeight;
+        private boolean ready;
+        private List<Layer> layers = List.of();
+
+        Frame set(int fill, int x, int y, int iconX, int iconY, boolean ready,
+                  int atlasWidth, int atlasHeight, List<Layer> layers) {
+            this.fill = fill;
+            this.x = x;
+            this.y = y;
+            this.iconX = iconX;
+            this.iconY = iconY;
+            this.ready = ready;
+            this.atlasWidth = atlasWidth;
+            this.atlasHeight = atlasHeight;
+            this.layers = layers;
+            return this;
+        }
+
+        public int fill() { return fill; }
+        public int x() { return x; }
+        public int y() { return y; }
+        public int iconX() { return iconX; }
+        public int iconY() { return iconY; }
+        public boolean ready() { return ready; }
+        public int atlasWidth() { return atlasWidth; }
+        public int atlasHeight() { return atlasHeight; }
+        public List<Layer> layers() { return layers; }
+    }
 
     private SkewerHudState() { }
 
@@ -162,7 +190,7 @@ public final class SkewerHudState {
                 cachedAtlasDims = dims;
             }
         }
-        return new Frame(fill, x, y, iconX, iconY, ready, dims[0], dims[1], current.layers);
+        return REUSABLE_FRAME.set(fill, x, y, iconX, iconY, ready, dims[0], dims[1], current.layers);
     }
 
     private static boolean bar(char ch) {

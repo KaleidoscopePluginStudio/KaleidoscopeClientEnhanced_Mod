@@ -32,6 +32,7 @@ public final class SectionShapeClient {
     private static final boolean DEBUG = Boolean.getBoolean("kaleidoscope.shapeDebug");
     private final ShapeSections<Entry> grants = new ShapeSections<>(Entry::new);
     private volatile Set<Block> carriers = Set.of();
+    private volatile long lastNanos;
     private final int[] packets = new int[6];
     private int rejected, outlines, collisions, mismatches;
     private long lastReport;
@@ -51,8 +52,10 @@ public final class SectionShapeClient {
 
     void receive(ClientPacketListener listener, byte[] data) {
         ClientLevel level = Minecraft.getInstance().level;
+        long now = System.nanoTime();
+        lastNanos = now;
         boolean accepted = EnhancedHandshake.isConnected(listener) && level != null && level == listener.getLevel()
-                && grants.receive(level, data, System.nanoTime());
+                && grants.receive(level, data, now);
         if (accepted) {
             if (data.length == 0) {
                 carriers = Set.of();
@@ -64,7 +67,7 @@ public final class SectionShapeClient {
             if (accepted) packets[data.length == 0 ? 0 : data[0]]++;
             else rejected++;
         }
-        BlockShapeGate.setSectionsActive(grants.sectionCount() != 0);
+        BlockShapeGate.setSectionsActive(grants.sectionCount() != 0, carriers);
     }
 
     // Vanilla registry entries are stable; never walk the whole registry for each new bottle.
@@ -82,7 +85,7 @@ public final class SectionShapeClient {
         Set<Block> blocks = new HashSet<>();
         for (Entry entry : grants.dictionarySnapshot()) {
             if (entry == null) continue;
-            Block block = VanillaBlocks.BY_PATH.get(entry.path);
+            Block block = entry.carrierBlock();
             if (block != null) blocks.add(block);
         }
         carriers = Set.copyOf(blocks);
@@ -98,8 +101,9 @@ public final class SectionShapeClient {
         if (!(Minecraft.getInstance().getConnection() instanceof Connection connection)) return;
         SectionShapeClient client = connection.kaleido$sectionShapes();
         long now = System.nanoTime();
+        client.lastNanos = now;
         client.grants.expire(now);
-        BlockShapeGate.setSectionsActive(client.grants.sectionCount() != 0);
+        BlockShapeGate.setSectionsActive(client.grants.sectionCount() != 0, client.carriers);
         if (DEBUG && (client.lastReport == 0 || now - client.lastReport >= 5_000_000_000L)) client.report(now);
     }
 
@@ -115,18 +119,19 @@ public final class SectionShapeClient {
     }
 
     public static VoxelShape lookup(BlockGetter level, BlockPos pos, BlockState state, boolean collision) {
-        if (!BlockShapeGate.hasSections() || !(level instanceof ClientLevel) || state.isAir()) return null;
+        Block block = state.getBlock();
+        if (!BlockShapeGate.hasCarrier(block) || !(level instanceof ClientLevel) || state.isAir()) return null;
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level != level) return null;
         ClientPacketListener listener = mc.getConnection();
         if (!(listener instanceof Connection connection) || listener.getLevel() != level
                 || !EnhancedHandshake.isConnected(listener)) return null;
         SectionShapeClient client = connection.kaleido$sectionShapes();
-        if (!client.carriers.contains(state.getBlock())) return null;
-        Entry entry = client.grants.lookup(level, pos.getX(), pos.getY(), pos.getZ(), System.nanoTime());
+        long now = client.lastNanos;
+        if (now == 0L) now = System.nanoTime();
+        Entry entry = client.grants.lookup(level, pos.getX(), pos.getY(), pos.getZ(), now);
         if (entry == null) return null;
-        var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        if (key == null || !entry.matches(key.getNamespace(), key.getPath())) {
+        if (entry.carrierBlock() != block) {
             if (DEBUG) client.mismatches++;
             return null;
         }
@@ -140,16 +145,26 @@ public final class SectionShapeClient {
     /** Only materialize geometry for definitions that actually match a queried block. Empty is not a miss. */
     static final class Entry {
         private final ShapeSections.Definition definition;
-        private final String path;
+        final String path;
+        private Block carrierBlock;
+        private volatile boolean carrierResolved;
         private volatile VoxelShape outline, collision;
 
         Entry(ShapeSections.Definition definition) {
             this.definition = definition;
-            path = definition.carrier().substring("minecraft:".length());
+            this.path = definition.carrier().substring("minecraft:".length());
         }
 
-        boolean matches(String namespace, String path) {
-            return "minecraft".equals(namespace) && this.path.equals(path);
+        boolean matches(String namespace, String blockPath) {
+            return "minecraft".equals(namespace) && path.equals(blockPath);
+        }
+
+        Block carrierBlock() {
+            if (!carrierResolved) {
+                carrierBlock = VanillaBlocks.BY_PATH.get(path);
+                carrierResolved = true;
+            }
+            return carrierBlock;
         }
 
         VoxelShape shape(boolean useCollision) {

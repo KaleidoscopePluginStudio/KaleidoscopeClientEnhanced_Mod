@@ -2,7 +2,7 @@ package ict.minesunshineone.kaleido.enhanced.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import ict.minesunshineone.kaleido.enhanced.BossEventsAccessor;
-import ict.minesunshineone.kaleido.enhanced.CustomEffectHud;
+import ict.minesunshineone.kaleido.enhanced.CustomEffectState;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.LerpingBossEvent;
 import org.spongepowered.asm.mixin.Final;
@@ -25,6 +25,6 @@ abstract class BossOverlayMixin implements BossEventsAccessor {
 
     @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"))
     private Collection<LerpingBossEvent> kaleido$suppressEffectBossBars(Collection<LerpingBossEvent> original) {
-        return CustomEffectHud.filterOrdinaryBossBars(original);
+        return CustomEffectState.filterOrdinaryBossBars(original);
     }
 }

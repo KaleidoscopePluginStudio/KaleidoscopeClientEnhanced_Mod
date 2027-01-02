@@ -25,6 +25,9 @@ public final class OhhYeYeClientEffect {
     private OhhYeYeClientEffect() { }
 
     public static void tick() {
+        if (!UnifiedTrackedEffect.OHH_YE_YE.hasAny() && AFFECTED_IDS.isEmpty() && PLAYING.isEmpty()) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         Entity player = mc.player;

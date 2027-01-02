@@ -14,6 +14,6 @@ abstract class HotFoodGuiBadgeMixin {
     @Inject(method = "itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
             at = @At("TAIL"))
     private void kaleido$drawHotFoodBadge(Font font, ItemStack stack, int x, int y, String countText, CallbackInfo ci) {
-        HotFoodGuiBadge.extractBadge((GuiGraphicsExtractor) (Object) this, stack, x, y);
+        HotFoodGuiBadge.renderBadge(this, stack, x, y);
     }
 }

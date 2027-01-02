@@ -1,15 +1,13 @@
 package ict.minesunshineone.kaleido.enhanced.mixin;
 
 import ict.minesunshineone.kaleido.enhanced.BossEventsAccessor;
-import ict.minesunshineone.kaleido.enhanced.CustomEffectHud;
-import ict.minesunshineone.kaleido.enhanced.CustomEffectState;
 import ict.minesunshineone.kaleido.enhanced.EffectInventoryCache;
+import ict.minesunshineone.kaleido.enhanced.EffectInventoryHelper;
 import ict.minesunshineone.kaleido.enhanced.EnhancedConfig;
-import ict.minesunshineone.kaleido.enhanced.wire.EffectStatusLayout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -42,47 +40,17 @@ abstract class EffectInventoryMixin {
             return;
         }
         EffectInventoryScreenAccessor geom = (EffectInventoryScreenAccessor) this.screen;
-        int x = geom.kaleido$left() + geom.kaleido$canvasWidth() + 2;
-        int right = this.screen.width - x;
-        if (right < 32) {
-            return;
-        }
         var bossEvents = ((BossEventsAccessor) this.minecraft.gui.getBossOverlay()).kaleido$allBossEvents();
-        var extra = CustomEffectHud.activeEffects(bossEvents);
-        if (extra.isEmpty()) {
-            return;
-        }
         if (this.kaleido$panel == null) {
             this.kaleido$panel = new EffectInventoryCache(this::kaleido$nativeName);
         }
-        float tickRate = this.minecraft.level.tickRateManager().tickrate();
-        var normal = this.kaleido$panel.prepare(this.minecraft, extra, tickRate);
-        int total = normal.size() + extra.size();
-        int spacing = EffectStatusLayout.inventorySpacing(total);
-        int width = right >= 120 ? right - 7 : 32;
-        Font font = this.screen.getFont();
-        int y = geom.kaleido$top();
-
-        for (int i = 0; i < normal.size(); i++) {
-            var row = normal.get(i);
-            MobEffectInstance effect = row.effect();
-            Component name = row.text().name();
-            Component clock = row.text().clock();
-            int box = kaleido$background(graphics, font, name, clock, x, y, effect.isAmbient(), width);
-            kaleido$text(graphics, name, clock, font, x, y, box, spacing, mouseX, mouseY);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), x + 7, y + 7, 18, 18);
-            y += spacing;
+        if (EffectInventoryHelper.renderModern(graphics, this.minecraft, this.screen.getFont(), this.screen.width,
+                geom.kaleido$left() + geom.kaleido$canvasWidth() + 2, geom.kaleido$top(), mouseX, mouseY,
+                bossEvents, this.kaleido$panel,
+                (font, name, time, x, y, ambient, width) -> kaleido$background(graphics, font, name, time, x, y, ambient, width),
+                (name, time, font, x, y, width, spacing, mx, my) -> kaleido$text(graphics, name, time, font, x, y, width, spacing, mx, my),
+                (effect, x, y) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(effect.getEffect()), x, y, 18, 18))) {
+            ci.cancel();
         }
-        for (int i = 0; i < extra.size(); i++) {
-            CustomEffectState.SyncedEffect effect = extra.get(i);
-            var text = this.kaleido$panel.custom(i);
-            Component name = text.name();
-            Component clock = text.clock();
-            int box = kaleido$background(graphics, font, name, clock, x, y, false, width);
-            kaleido$text(graphics, name, clock, font, x, y, box, spacing, mouseX, mouseY);
-            CustomEffectHud.drawEffectIcon(graphics, this.minecraft, font, effect, x + 7, y + 7, -1);
-            y += spacing;
-        }
-        ci.cancel();
     }
 }

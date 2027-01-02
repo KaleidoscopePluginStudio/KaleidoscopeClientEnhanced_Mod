@@ -1,5 +1,7 @@
 package ict.minesunshineone.kaleido.enhanced.jade;
 
+import ict.minesunshineone.kaleido.enhanced.InspectionState;
+import snownee.jade.api.ui.Element;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import snownee.jade.api.EntityAccessor;
@@ -17,7 +19,13 @@ public enum BlockHudEntityComponentProvider implements IEntityComponentProvider 
         if (entity == null || !"entity.minecraft.interaction".equals(entity.getType().getDescriptionId())) {
             return;
         }
-        BlockHudComponentProvider.appendCard(tooltip);
+        BlockHudComponentProvider.appendCard(tooltip, InspectionState.entity(entity.getId()), config);
+    }
+
+    @Override
+    public Element getIcon(EntityAccessor accessor, IPluginConfig config, Element current) {
+        Entity entity = accessor.getEntity();
+        return entity == null ? null : BlockHudComponentProvider.icon(InspectionState.entity(entity.getId()));
     }
 
     @Override
@@ -27,6 +35,6 @@ public enum BlockHudEntityComponentProvider implements IEntityComponentProvider 
 
     @Override
     public int getDefaultPriority() {
-        return 4000;
+        return 11000;
     }
 }

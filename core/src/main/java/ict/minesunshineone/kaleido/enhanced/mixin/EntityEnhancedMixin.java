@@ -6,6 +6,7 @@ import ict.minesunshineone.kaleido.enhanced.HostileDetectionClientEffect;
 import ict.minesunshineone.kaleido.enhanced.LavaSwimming;
 import ict.minesunshineone.kaleido.enhanced.InvertedGravity;
 import ict.minesunshineone.kaleido.enhanced.TreasureSenseClientEffect;
+import ict.minesunshineone.kaleido.enhanced.TreasureSenseState;
 import ict.minesunshineone.kaleido.enhanced.TundraClientPrediction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -102,7 +103,7 @@ abstract class EntityEnhancedMixin {
     @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
     private void kaleido$treasureGlowColor(CallbackInfoReturnable<Integer> cir) {
         if (TreasureSenseClientEffect.isTreasureMinecart((Entity) (Object) this)) {
-            cir.setReturnValue(TreasureSenseClientEffect.GOLD_RGB);
+            cir.setReturnValue(TreasureSenseState.GOLD_RGB);
         }
     }
 

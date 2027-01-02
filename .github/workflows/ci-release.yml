@@ -97,6 +97,7 @@ jobs:
 
       - name: Verify all 10 JARs against 17 releases & generate release notes
         run: |
+          python3 .github/scripts/viewer_bytecode.py
           python3 .github/scripts/verify_client_jars.py \
             --strict --download --cache-dir build/mc-audit \
             --libs build/libs \

@@ -221,8 +221,25 @@ def audit_jar(
 
         # 2. Mixin config & referenced mixin classes
         mixin_cfg_name = "kaleidoscope-client-enhanced.mixins.json"
-        if meta.get("mixins") != [mixin_cfg_name] or mixin_cfg_name not in entries:
-            raise SystemExit(f"ERROR: {jar_path.name}: missing {mixin_cfg_name}")
+        viewer_cfg = "kaleidoscope-viewers.mixins.json"
+        if meta.get("mixins") != [mixin_cfg_name, viewer_cfg] or not {mixin_cfg_name, viewer_cfg} <= set(entries):
+            raise SystemExit(f"ERROR: {jar_path.name}: missing core or optional viewer mixin descriptor")
+        viewer = json.loads(zf.read(viewer_cfg))
+        if (viewer.get("required") is not False or viewer.get("client") != ["JeiIdentityMixin", "BridgeCatalogMixin"]
+                or viewer.get("package") != "ict.minesunshineone.kaleido.enhanced.mixin.viewer"
+                or viewer.get("mixins") or viewer.get("server")
+                or any("ict/minesunshineone/kaleido/enhanced/mixin/viewer/" + name + ".class" not in entries for name in viewer["client"])):
+            raise SystemExit(f"ERROR: {jar_path.name}: invalid optional viewer mixins")
+        for key, impl in (("jei_mod_plugin", "JeiIntegration"), ("rei_client", "ReiIntegration")):
+            name = "ict.minesunshineone.kaleido.enhanced." + impl
+            if meta["entrypoints"].get(key) != [name] or name.replace(".", "/") + ".class" not in entries:
+                raise SystemExit(f"ERROR: {jar_path.name}: missing {key}")
+        wthit = json.loads(zf.read("waila_plugins.json"))["ict_kaleidoscope:inspection"]
+        if (wthit["side"] != "client" or wthit["entrypoints"]["client"] != "ict.minesunshineone.kaleido.enhanced.WthitIntegration"
+                or "ict/minesunshineone/kaleido/enhanced/WthitIntegration.class" not in entries
+                or {"wthit", "jei", "roughlyenoughitems"}.intersection(depends)
+                or any(s.startswith(("mezz/jei/", "me/shedaniel/rei/", "mcp/mobius/waila/")) for s in entries)):
+            raise SystemExit(f"ERROR: {jar_path.name}: viewers must remain optional and unbundled")
         mixin_cfg = json.loads(zf.read(mixin_cfg_name).decode("utf-8"))
         mixin_pkg = mixin_cfg.get("package", "").replace(".", "/")
         client_mixins = mixin_cfg.get("client", [])

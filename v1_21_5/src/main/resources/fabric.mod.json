@@ -15,15 +15,22 @@
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
+    "jei_mod_plugin": ["ict.minesunshineone.kaleido.enhanced.JeiIntegration"],
+    "rei_client": ["ict.minesunshineone.kaleido.enhanced.ReiIntegration"],
+    "rei_common": ["ict.minesunshineone.kaleido.enhanced.ReiIdentity"],
     "jade": [
       "ict.minesunshineone.kaleido.enhanced.jade.JadeBlockHudPlugin"
     ]
   },
   "suggests": {
-    "jade": "*"
+    "jade": "*",
+    "wthit": "*",
+    "jei": "*",
+    "roughlyenoughitems": "*"
   },
   "mixins": [
-    "kaleidoscope-client-enhanced.mixins.json"
+    "kaleidoscope-client-enhanced.mixins.json",
+    "kaleidoscope-viewers.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.16.10",

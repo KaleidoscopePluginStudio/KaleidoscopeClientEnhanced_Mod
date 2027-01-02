@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8.7",
+  "package": "ict.minesunshineone.kaleido.enhanced.mixin.viewer",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["JeiIdentityMixin", "BridgeCatalogMixin"],
+  "injectors": { "defaultRequire": 0 }
+}
